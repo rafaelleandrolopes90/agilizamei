@@ -27,7 +27,7 @@ const Navbar = () => {
               <span className="text-primary-foreground font-bold text-lg">M</span>
             </div>
             <span className="text-xl font-bold text-foreground">
-              MEI<span className="text-gradient">Fácil</span>
+              MEI PLUS<span className="text-gradient"> 360</span>
             </span>
           </Link>
 

@@ -19,7 +19,7 @@ import {
 
 const Dashboard = () => {
   useEffect(() => {
-    document.title = "Dashboard | MEI Fácil";
+    document.title = "Dashboard | MEI PLUS 360";
   }, []);
 
   return (
