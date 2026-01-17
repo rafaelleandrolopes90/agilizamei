@@ -28,7 +28,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-lg">M</span>
+                <span className="text-primary-foreground font-bold text-sm">360</span>
               </div>
               <span className="text-xl font-bold">
                 MEI PLUS<span className="text-primary"> 360</span>

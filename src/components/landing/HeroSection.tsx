@@ -98,7 +98,7 @@ const HeroSection = () => {
                 <div className="p-6 bg-gradient-card min-h-[300px] flex items-center justify-center">
                   <div className="text-center text-muted-foreground">
                     <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
-                      <span className="text-4xl font-bold text-primary-foreground">M</span>
+                      <span className="text-2xl font-bold text-primary-foreground">360</span>
                     </div>
                     <p className="font-medium">Dashboard MEI PLUS 360</p>
                     <p className="text-sm mt-1">Acesse o dashboard para visualizar</p>
