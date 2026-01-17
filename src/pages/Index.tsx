@@ -8,7 +8,7 @@ import Footer from "@/components/landing/Footer";
 
 const Index = () => {
   useEffect(() => {
-    document.title = "MEI Fácil - Plataforma Completa para Microempreendedores";
+    document.title = "MEI PLUS 360 - Plataforma Completa para Microempreendedores";
   }, []);
 
   return (

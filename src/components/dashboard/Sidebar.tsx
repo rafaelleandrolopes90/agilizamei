@@ -54,7 +54,7 @@ const Sidebar = () => {
           </div>
           {!collapsed && (
             <span className="text-xl font-bold text-sidebar-foreground">
-              MEI<span className="text-sidebar-primary">Fácil</span>
+              MEI PLUS<span className="text-sidebar-primary"> 360</span>
             </span>
           )}
         </Link>

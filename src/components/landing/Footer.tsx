@@ -31,7 +31,7 @@ const Footer = () => {
                 <span className="text-primary-foreground font-bold text-lg">M</span>
               </div>
               <span className="text-xl font-bold">
-                MEI<span className="text-primary">Fácil</span>
+                MEI PLUS<span className="text-primary"> 360</span>
               </span>
             </Link>
             <p className="text-secondary-foreground/70 text-sm">
@@ -92,7 +92,7 @@ const Footer = () => {
         {/* Bottom */}
         <div className="pt-8 border-t border-secondary-foreground/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-secondary-foreground/50 text-sm">
-            © 2024 MEI Fácil. Todos os direitos reservados.
+            © 2024 MEI PLUS 360. Todos os direitos reservados.
           </p>
           <p className="text-secondary-foreground/50 text-sm">
             Feito com ❤️ para empreendedores brasileiros
