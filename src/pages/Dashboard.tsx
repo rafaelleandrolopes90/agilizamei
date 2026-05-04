@@ -1,124 +1,132 @@
-import { useEffect } from "react";
-import Sidebar from "@/components/dashboard/Sidebar";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import StatsCard from "@/components/dashboard/StatsCard";
-import LimitProgress from "@/components/dashboard/LimitProgress";
-import AlertsCard from "@/components/dashboard/AlertsCard";
-import RecentTransactions from "@/components/dashboard/RecentTransactions";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Wallet, 
-  Receipt,
-  FileText,
-  Plus,
-  Calendar,
-  Bell
-} from "lucide-react";
+import { TrendingUp, TrendingDown, Wallet, Receipt, FileText, Users, Calendar as CalIcon, Plus, AlertTriangle, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { formatCurrency } from "@/lib/validators";
+
+const LIMITE = 81000;
 
 const Dashboard = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState({ recMes: 0, despMes: 0, recAno: 0, ultRec: [] as any[], totalClientes: 0, dasPend: null as any, prof: null as any });
+
   useEffect(() => {
     document.title = "Dashboard | MEI PLUS 360";
-  }, []);
+    if (!user) return;
+    (async () => {
+      const ano = new Date().getFullYear();
+      const mes = new Date().getMonth();
+      const inicioMes = `${ano}-${String(mes + 1).padStart(2, "0")}-01`;
+      const fimMes = `${ano}-${String(mes + 1).padStart(2, "0")}-31`;
+      const [rMes, dMes, rAno, ultR, cli, das, prof] = await Promise.all([
+        supabase.from("receitas").select("valor").gte("data", inicioMes).lte("data", fimMes),
+        supabase.from("despesas").select("valor").gte("data", inicioMes).lte("data", fimMes),
+        supabase.from("receitas").select("valor").gte("data", `${ano}-01-01`).lte("data", `${ano}-12-31`),
+        supabase.from("receitas").select("*").order("data", { ascending: false }).limit(3),
+        supabase.from("clientes").select("id", { count: "exact", head: true }),
+        supabase.from("guias_das").select("*").eq("status", "Pendente").order("data_vencimento").limit(1),
+        supabase.from("profiles").select("nome_empresarial").eq("id", user.id).maybeSingle(),
+      ]);
+      setData({
+        recMes: (rMes.data || []).reduce((s, r) => s + Number(r.valor), 0),
+        despMes: (dMes.data || []).reduce((s, r) => s + Number(r.valor), 0),
+        recAno: (rAno.data || []).reduce((s, r) => s + Number(r.valor), 0),
+        ultRec: ultR.data || [],
+        totalClientes: cli.count || 0,
+        dasPend: das.data?.[0] || null,
+        prof: prof.data,
+      });
+      setLoading(false);
+    })();
+  }, [user]);
+
+  if (loading) return <DashboardLayout><Loader2 className="w-8 h-8 animate-spin mx-auto mt-12" /></DashboardLayout>;
+
+  const saldo = data.recMes - data.despMes;
+  const pct = (data.recAno / LIMITE) * 100;
+  const nome = data.prof?.nome_empresarial || "MEI";
 
   return (
-    <div className="min-h-screen bg-background">
-      <Sidebar />
-      
-      <main className="lg:pl-64 pt-4 pb-8">
-        <div className="container px-4 lg:px-8 max-w-7xl">
-          {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">
-                Olá, João! 👋
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Aqui está o resumo do seu MEI em Janeiro de 2024
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="sm">
-                <Calendar className="w-4 h-4 mr-2" />
-                Janeiro 2024
-              </Button>
-              <Button variant="outline" size="icon" className="relative">
-                <Bell className="w-5 h-5" />
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center">
-                  3
-                </span>
-              </Button>
-              <Button variant="hero">
-                <Plus className="w-4 h-4 mr-2" />
-                Nova Receita
-              </Button>
-            </div>
-          </div>
-
-          {/* Stats Grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <StatsCard
-              title="Receitas do Mês"
-              value="R$ 6.800"
-              icon={TrendingUp}
-              trend={{ value: "12% vs mês anterior", positive: true }}
-              variant="success"
-            />
-            <StatsCard
-              title="Despesas do Mês"
-              value="R$ 1.246"
-              icon={TrendingDown}
-              trend={{ value: "5% vs mês anterior", positive: false }}
-              variant="destructive"
-            />
-            <StatsCard
-              title="Lucro Líquido"
-              value="R$ 5.554"
-              icon={Wallet}
-              subtitle="82% de margem"
-              variant="default"
-            />
-            <StatsCard
-              title="DAS Pendente"
-              value="R$ 71,60"
-              icon={Receipt}
-              subtitle="Vence em 20/01"
-              variant="warning"
-            />
-          </div>
-
-          {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
-            <LimitProgress current={54200} limit={81000} />
-            <AlertsCard />
-          </div>
-
-          {/* Transactions */}
-          <RecentTransactions />
-
-          {/* Quick Actions */}
-          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Button variant="outline" className="h-auto py-6 flex-col gap-2">
-              <FileText className="w-6 h-6 text-primary" />
-              <span>Emitir Nota Fiscal</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-6 flex-col gap-2">
-              <Receipt className="w-6 h-6 text-primary" />
-              <span>Pagar DAS</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-6 flex-col gap-2">
-              <TrendingUp className="w-6 h-6 text-primary" />
-              <span>Ver Relatórios</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-6 flex-col gap-2">
-              <Calendar className="w-6 h-6 text-primary" />
-              <span>Calendário MEI</span>
-            </Button>
-          </div>
+    <DashboardLayout>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-3xl font-bold">Olá, {nome}! 👋</h1>
+          <p className="text-muted-foreground">Resumo do seu MEI</p>
         </div>
-      </main>
-    </div>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatsCard title="Receitas (mês)" value={formatCurrency(data.recMes)} icon={TrendingUp} variant="success" />
+        <StatsCard title="Despesas (mês)" value={formatCurrency(data.despMes)} icon={TrendingDown} variant="destructive" />
+        <StatsCard title="Saldo" value={formatCurrency(saldo)} icon={Wallet} variant={saldo >= 0 ? "default" : "warning"} />
+        <StatsCard title="Clientes" value={String(data.totalClientes)} icon={Users} variant="default" />
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6 mb-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between">
+              Limite anual MEI
+              {pct >= 75 && <Badge variant={pct >= 90 ? "destructive" : "warning"} className="gap-1"><AlertTriangle className="w-3 h-3" />{pct >= 90 ? "Crítico" : "Atenção"}</Badge>}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex justify-between text-sm mb-2"><span className="font-semibold">{formatCurrency(data.recAno)}</span><span className="text-muted-foreground">{pct.toFixed(1)}% de {formatCurrency(LIMITE)}</span></div>
+            <div className="w-full h-3 rounded-full bg-muted overflow-hidden">
+              <div className={`h-full ${pct >= 90 ? "bg-destructive" : pct >= 75 ? "bg-warning" : "bg-success"}`} style={{ width: `${Math.min(100, pct)}%` }} />
+            </div>
+            <p className="text-xs text-muted-foreground mt-3">Disponível: {formatCurrency(Math.max(0, LIMITE - data.recAno))}</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Próximo DAS</CardTitle></CardHeader>
+          <CardContent>
+            {data.dasPend ? (
+              <div>
+                <p className="text-2xl font-bold">{formatCurrency(Number(data.dasPend.valor))}</p>
+                <p className="text-sm text-muted-foreground">Competência {data.dasPend.competencia}</p>
+                <p className="text-sm text-warning mt-1">Vence em {new Date(data.dasPend.data_vencimento + "T00:00:00").toLocaleDateString("pt-BR")}</p>
+                <Button asChild variant="outline" size="sm" className="mt-3"><Link to="/dashboard/das">Ver guias</Link></Button>
+              </div>
+            ) : <p className="text-muted-foreground text-sm">Nenhuma guia pendente. <Link to="/dashboard/das" className="text-primary underline">Registrar</Link></p>}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mb-6">
+        <CardHeader><CardTitle>Últimas receitas</CardTitle></CardHeader>
+        <CardContent>
+          {data.ultRec.length === 0 ? <p className="text-muted-foreground text-sm">Nenhuma receita registrada</p> :
+            <div className="space-y-2">
+              {data.ultRec.map((r: any) => (
+                <div key={r.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                  <div>
+                    <p className="font-medium">{r.descricao}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(r.data + "T00:00:00").toLocaleDateString("pt-BR")}</p>
+                  </div>
+                  <span className="text-success font-semibold">+{formatCurrency(Number(r.valor))}</span>
+                </div>
+              ))}
+            </div>
+          }
+        </CardContent>
+      </Card>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <Button asChild variant="outline" className="h-auto py-5 flex-col gap-2"><Link to="/dashboard/notas"><FileText className="w-5 h-5 text-primary" /><span>Emitir NF</span></Link></Button>
+        <Button asChild variant="outline" className="h-auto py-5 flex-col gap-2"><Link to="/dashboard/financeiro"><Plus className="w-5 h-5 text-primary" /><span>Nova receita</span></Link></Button>
+        <Button asChild variant="outline" className="h-auto py-5 flex-col gap-2"><Link to="/dashboard/das"><Receipt className="w-5 h-5 text-primary" /><span>Pagar DAS</span></Link></Button>
+        <Button asChild variant="outline" className="h-auto py-5 flex-col gap-2"><Link to="/dashboard/calendario"><CalIcon className="w-5 h-5 text-primary" /><span>Calendário</span></Link></Button>
+      </div>
+    </DashboardLayout>
   );
 };
 
