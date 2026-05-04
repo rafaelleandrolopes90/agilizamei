@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 import {
   LayoutDashboard,
   Wallet,
@@ -20,6 +22,13 @@ import {
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+  const handleLogout = async () => {
+    await signOut();
+    toast.success("Sessão encerrada");
+    navigate("/auth");
+  };
 
   const menuItems = [
     { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
@@ -106,6 +115,7 @@ const Sidebar = () => {
         ))}
 
         <Button
+          onClick={handleLogout}
           variant="ghost"
           className={cn(
             "w-full justify-start gap-3 px-4 py-3 text-sidebar-foreground hover:bg-destructive/20 hover:text-destructive",
