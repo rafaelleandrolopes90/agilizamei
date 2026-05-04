@@ -14,7 +14,374 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      clientes: {
+        Row: {
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
+          complemento: string | null
+          cpf_cnpj: string
+          created_at: string
+          email: string | null
+          estado: string | null
+          id: string
+          inscricao_estadual: string | null
+          logradouro: string | null
+          nome: string
+          nome_fantasia: string | null
+          numero: string | null
+          observacoes: string | null
+          responsavel: string | null
+          telefone: string | null
+          tipo_pessoa: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          complemento?: string | null
+          cpf_cnpj: string
+          created_at?: string
+          email?: string | null
+          estado?: string | null
+          id?: string
+          inscricao_estadual?: string | null
+          logradouro?: string | null
+          nome: string
+          nome_fantasia?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          responsavel?: string | null
+          telefone?: string | null
+          tipo_pessoa: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
+          complemento?: string | null
+          cpf_cnpj?: string
+          created_at?: string
+          email?: string | null
+          estado?: string | null
+          id?: string
+          inscricao_estadual?: string | null
+          logradouro?: string | null
+          nome?: string
+          nome_fantasia?: string | null
+          numero?: string | null
+          observacoes?: string | null
+          responsavel?: string | null
+          telefone?: string | null
+          tipo_pessoa?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      despesas: {
+        Row: {
+          categoria: string
+          created_at: string
+          data: string
+          descricao: string
+          forma_pagamento: string | null
+          fornecedor: string | null
+          id: string
+          observacoes: string | null
+          updated_at: string
+          user_id: string
+          valor: number
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          data: string
+          descricao: string
+          forma_pagamento?: string | null
+          fornecedor?: string | null
+          id?: string
+          observacoes?: string | null
+          updated_at?: string
+          user_id: string
+          valor: number
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          forma_pagamento?: string | null
+          fornecedor?: string | null
+          id?: string
+          observacoes?: string | null
+          updated_at?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      guias_das: {
+        Row: {
+          competencia: string
+          created_at: string
+          data_pagamento: string | null
+          data_vencimento: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+          valor: number
+        }
+        Insert: {
+          competencia: string
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          valor: number
+        }
+        Update: {
+          competencia?: string
+          created_at?: string
+          data_pagamento?: string | null
+          data_vencimento?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      lembretes: {
+        Row: {
+          cor: string | null
+          created_at: string
+          data: string
+          descricao: string | null
+          hora: string | null
+          id: string
+          recorrencia: string | null
+          tipo: string
+          titulo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cor?: string | null
+          created_at?: string
+          data: string
+          descricao?: string | null
+          hora?: string | null
+          id?: string
+          recorrencia?: string | null
+          tipo?: string
+          titulo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cor?: string | null
+          created_at?: string
+          data?: string
+          descricao?: string | null
+          hora?: string | null
+          id?: string
+          recorrencia?: string | null
+          tipo?: string
+          titulo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notas_fiscais: {
+        Row: {
+          cnpj_cpf_tomador: string | null
+          created_at: string
+          data_emissao: string
+          descricao_servico: string
+          id: string
+          numero_nf: string
+          status: string
+          tomador: string
+          updated_at: string
+          user_id: string
+          valor: number
+        }
+        Insert: {
+          cnpj_cpf_tomador?: string | null
+          created_at?: string
+          data_emissao: string
+          descricao_servico: string
+          id?: string
+          numero_nf: string
+          status?: string
+          tomador: string
+          updated_at?: string
+          user_id: string
+          valor: number
+        }
+        Update: {
+          cnpj_cpf_tomador?: string | null
+          created_at?: string
+          data_emissao?: string
+          descricao_servico?: string
+          id?: string
+          numero_nf?: string
+          status?: string
+          tomador?: string
+          updated_at?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          atividade_principal: string | null
+          cnpj: string | null
+          created_at: string
+          data_abertura: string | null
+          email: string | null
+          id: string
+          logo_url: string | null
+          nome_empresarial: string | null
+          nome_fantasia: string | null
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          atividade_principal?: string | null
+          cnpj?: string | null
+          created_at?: string
+          data_abertura?: string | null
+          email?: string | null
+          id: string
+          logo_url?: string | null
+          nome_empresarial?: string | null
+          nome_fantasia?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          atividade_principal?: string | null
+          cnpj?: string | null
+          created_at?: string
+          data_abertura?: string | null
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          nome_empresarial?: string | null
+          nome_fantasia?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      receitas: {
+        Row: {
+          categoria: string
+          cliente_id: string | null
+          cliente_nome: string | null
+          created_at: string
+          data: string
+          descricao: string
+          forma_pagamento: string | null
+          id: string
+          observacoes: string | null
+          updated_at: string
+          user_id: string
+          valor: number
+        }
+        Insert: {
+          categoria: string
+          cliente_id?: string | null
+          cliente_nome?: string | null
+          created_at?: string
+          data: string
+          descricao: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          updated_at?: string
+          user_id: string
+          valor: number
+        }
+        Update: {
+          categoria?: string
+          cliente_id?: string | null
+          cliente_nome?: string | null
+          created_at?: string
+          data?: string
+          descricao?: string
+          forma_pagamento?: string | null
+          id?: string
+          observacoes?: string | null
+          updated_at?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receitas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      solicitacoes_servicos: {
+        Row: {
+          cnpj: string | null
+          created_at: string
+          email: string
+          id: string
+          mensagem: string | null
+          nome: string
+          servico_id: string
+          servico_nome: string
+          status: string
+          telefone: string
+          user_id: string
+        }
+        Insert: {
+          cnpj?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          mensagem?: string | null
+          nome: string
+          servico_id: string
+          servico_nome: string
+          status?: string
+          telefone: string
+          user_id: string
+        }
+        Update: {
+          cnpj?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          mensagem?: string | null
+          nome?: string
+          servico_id?: string
+          servico_nome?: string
+          status?: string
+          telefone?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
