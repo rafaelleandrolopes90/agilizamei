@@ -1,0 +1,200 @@
+import { useEffect, useMemo, useState } from "react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+const TIPOS = ["Pagamento de Conta", "Reunião com Cliente", "Entrega de Serviço", "Prazo Fiscal", "Outro"];
+const CORES: Record<string, string> = {
+  Vermelho: "bg-destructive", Laranja: "bg-orange-500", Amarelo: "bg-yellow-500",
+  Verde: "bg-success", Azul: "bg-primary", Roxo: "bg-purple-500",
+};
+
+// próximo dia útil simples (pula sábado/domingo)
+const proxDiaUtil = (d: Date) => {
+  while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return d;
+};
+
+const eventosAuto = (year: number) => {
+  const lista: any[] = [];
+  for (let m = 0; m < 12; m++) {
+    const d = proxDiaUtil(new Date(year, m, 20));
+    lista.push({ id: `das-${year}-${m}`, titulo: "Vencimento DAS", data: d.toISOString().slice(0, 10), cor: "Vermelho", tipo: "Prazo Fiscal", auto: true });
+  }
+  lista.push({ id: `dasn-${year}`, titulo: "Declaração Anual DASN-SIMEI", data: `${year}-05-31`, cor: "Laranja", tipo: "Prazo Fiscal", auto: true });
+  return lista;
+};
+
+const Calendario = () => {
+  const { user } = useAuth();
+  const [cur, setCur] = useState(new Date());
+  const [list, setList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState<any>({ tipo: "Outro", recorrencia: "Não repetir", cor: "Azul" });
+
+  useEffect(() => { document.title = "Calendário | MEI PLUS 360"; load(); }, []);
+
+  const load = async () => {
+    setLoading(true);
+    const { data } = await supabase.from("lembretes").select("*").order("data");
+    setList(data || []); setLoading(false);
+  };
+
+  const todos = useMemo(() => [...list.map(l => ({ ...l, auto: false })), ...eventosAuto(cur.getFullYear())], [list, cur]);
+
+  const ano = cur.getFullYear(), mes = cur.getMonth();
+  const primDia = new Date(ano, mes, 1).getDay();
+  const totalDias = new Date(ano, mes + 1, 0).getDate();
+  const cells: (number | null)[] = Array(primDia).fill(null).concat(Array.from({ length: totalDias }, (_, i) => i + 1));
+
+  const eventosNoDia = (dia: number) => {
+    const iso = `${ano}-${String(mes + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+    return todos.filter(e => e.data === iso);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setSaving(true);
+    const { error } = await supabase.from("lembretes").insert({ ...form, user_id: user.id });
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Lembrete criado"); setOpen(false);
+    setForm({ tipo: "Outro", recorrencia: "Não repetir", cor: "Azul" }); load();
+  };
+
+  const proximos = todos
+    .filter(e => new Date(e.data) >= new Date(new Date().toISOString().slice(0, 10)))
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(0, 7);
+
+  return (
+    <DashboardLayout>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">Calendário</h1>
+          <p className="text-muted-foreground">Eventos, lembretes e prazos fiscais</p>
+        </div>
+        <Button variant="hero" onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-2" />Novo lembrete</Button>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="capitalize">{cur.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</CardTitle>
+              <div className="flex gap-1">
+                <Button size="icon" variant="outline" onClick={() => setCur(new Date(ano, mes - 1, 1))}><ChevronLeft className="w-4 h-4" /></Button>
+                <Button size="sm" variant="outline" onClick={() => setCur(new Date())}>Hoje</Button>
+                <Button size="icon" variant="outline" onClick={() => setCur(new Date(ano, mes + 1, 1))}><ChevronRight className="w-4 h-4" /></Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground mb-2">
+              {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => <div key={i} className="font-semibold py-1">{d}</div>)}
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {cells.map((d, i) => {
+                const evs = d ? eventosNoDia(d) : [];
+                const hoje = d && new Date().toDateString() === new Date(ano, mes, d).toDateString();
+                return (
+                  <div key={i} className={cn(
+                    "aspect-square p-1 rounded-md border text-xs",
+                    !d && "border-transparent",
+                    d && "border-border hover:bg-muted/50",
+                    hoje && "bg-primary/10 border-primary"
+                  )}>
+                    {d && (<>
+                      <div className={cn("font-semibold", hoje && "text-primary")}>{d}</div>
+                      <div className="flex flex-wrap gap-0.5 mt-1">
+                        {evs.slice(0, 3).map((e, j) => <span key={j} className={cn("w-1.5 h-1.5 rounded-full", CORES[e.cor] || "bg-primary")} />)}
+                      </div>
+                    </>)}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Próximos eventos</CardTitle></CardHeader>
+          <CardContent>
+            {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> :
+              proximos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum evento próximo</p> :
+              <div className="space-y-3">
+                {proximos.map(e => (
+                  <div key={e.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                    <span className={cn("w-2 h-2 rounded-full mt-2 shrink-0", CORES[e.cor] || "bg-primary")} />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{e.titulo}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(e.data + "T00:00:00").toLocaleDateString("pt-BR")}</p>
+                    </div>
+                    {e.auto && <Badge variant="outline" className="text-xs">Auto</Badge>}
+                  </div>
+                ))}
+              </div>
+            }
+          </CardContent>
+        </Card>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Novo lembrete</DialogTitle></DialogHeader>
+          <form onSubmit={submit} className="space-y-4">
+            <div><Label>Título *</Label><Input value={form.titulo || ""} onChange={e => setForm({ ...form, titulo: e.target.value })} required /></div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div><Label>Data *</Label><Input type="date" value={form.data || ""} onChange={e => setForm({ ...form, data: e.target.value })} required /></div>
+              <div><Label>Hora</Label><Input type="time" value={form.hora || ""} onChange={e => setForm({ ...form, hora: e.target.value })} /></div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <Label>Tipo</Label>
+                <Select value={form.tipo} onValueChange={v => setForm({ ...form, tipo: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{TIPOS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Cor</Label>
+                <Select value={form.cor} onValueChange={v => setForm({ ...form, cor: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{Object.keys(CORES).map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>Repetir</Label>
+              <Select value={form.recorrencia} onValueChange={v => setForm({ ...form, recorrencia: v })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{["Não repetir", "Diariamente", "Semanalmente", "Mensalmente", "Anualmente"].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div><Label>Descrição</Label><Textarea value={form.descricao || ""} onChange={e => setForm({ ...form, descricao: e.target.value })} /></div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button type="submit" variant="hero" disabled={saving}>{saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Salvar</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </DashboardLayout>
+  );
+};
+
+export default Calendario;
