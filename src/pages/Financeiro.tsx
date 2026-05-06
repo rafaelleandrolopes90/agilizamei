@@ -30,7 +30,7 @@ const Financeiro = () => {
   const { user } = useAuth();
   const [receitas, setReceitas] = useState<any[]>([]);
   const [despesas, setDespesas] = useState<any[]>([]);
-  const [clientes, setClientes] = useState<any[]>([]);
+  
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<null | "receita" | "despesa">(null);
   const [editId, setEditId] = useState<string | null>(null);
