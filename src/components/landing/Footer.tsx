@@ -6,7 +6,7 @@ const Footer = () => {
       { label: "Funcionalidades", href: "/#funcionalidades" },
       { label: "Preços", href: "/#precos" },
       { label: "Serviços", href: "/#servicos" },
-      { label: "Dashboard", href: "/dashboard" },
+      { label: "Entrar", href: "/auth" },
     ],
     suporte: [
       { label: "Central de Ajuda", href: "#" },
