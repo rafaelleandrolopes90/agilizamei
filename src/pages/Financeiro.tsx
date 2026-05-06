@@ -37,7 +37,7 @@ const Financeiro = () => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({});
 
-  useEffect(() => { document.title = "Financeiro | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Financeiro | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
@@ -106,7 +106,7 @@ const Financeiro = () => {
     const doc = new jsPDF();
     doc.setFillColor(37, 99, 235);
     doc.rect(0, 0, 210, 25, "F");
-    doc.setTextColor(255); doc.setFontSize(18); doc.text("MEI PLUS 360", 14, 16);
+    doc.setTextColor(255); doc.setFontSize(18); doc.text("TOTAL MEI", 14, 16);
     doc.setFontSize(10); doc.text("Relatório Financeiro", 14, 22);
     doc.setTextColor(0); doc.setFontSize(11);
     doc.text(`Período: ${now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`, 14, 35);
@@ -151,7 +151,7 @@ const Financeiro = () => {
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
       doc.setFontSize(8); doc.setTextColor(120);
-      doc.text(`Gerado pelo MEI PLUS 360 - Página ${i}/${pages}`, 14, 290);
+      doc.text(`Gerado pelo TOTAL MEI - Página ${i}/${pages}`, 14, 290);
     }
     doc.save(`relatorio-mei-plus-360-${ano}-${String(mes + 1).padStart(2, "0")}.pdf`);
     toast.success("PDF gerado!");

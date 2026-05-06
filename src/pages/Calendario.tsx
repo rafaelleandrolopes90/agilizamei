@@ -45,7 +45,7 @@ const Calendario = () => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ tipo: "Outro", recorrencia: "Não repetir", cor: "Azul" });
 
-  useEffect(() => { document.title = "Calendário | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Calendário | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);

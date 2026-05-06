@@ -100,7 +100,7 @@ const HeroSection = () => {
                     <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
                       <span className="text-2xl font-bold text-primary-foreground">360</span>
                     </div>
-                    <p className="font-medium">Dashboard MEI PLUS 360</p>
+                    <p className="font-medium">Dashboard TOTAL MEI</p>
                     <p className="text-sm mt-1">Acesse o dashboard para visualizar</p>
                   </div>
                 </div>

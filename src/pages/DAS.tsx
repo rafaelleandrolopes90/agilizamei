@@ -31,7 +31,7 @@ const DAS = () => {
   const [form, setForm] = useState<any>({ status: "Pendente" });
   const [calc, setCalc] = useState({ valor: "", atividade: 0 });
 
-  useEffect(() => { document.title = "DAS | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "DAS | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);

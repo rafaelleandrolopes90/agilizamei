@@ -20,7 +20,7 @@ const Perfil = () => {
   const [faturamento, setFaturamento] = useState(0);
 
   useEffect(() => {
-    document.title = "Meu MEI | MEI PLUS 360";
+    document.title = "Meu MEI | TOTAL MEI";
     if (!user) return;
     (async () => {
       const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();

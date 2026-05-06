@@ -92,7 +92,7 @@ const Footer = () => {
         {/* Bottom */}
         <div className="pt-8 border-t border-secondary-foreground/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-secondary-foreground/50 text-sm">
-            © 2024 MEI PLUS 360. Todos os direitos reservados.
+            © 2024 TOTAL MEI. Todos os direitos reservados.
           </p>
           <p className="text-secondary-foreground/50 text-sm">
             Feito com ❤️ para empreendedores brasileiros

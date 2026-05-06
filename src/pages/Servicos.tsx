@@ -29,7 +29,7 @@ const Servicos = () => {
   const [hist, setHist] = useState<any[]>([]);
 
   useEffect(() => {
-    document.title = "Serviços | MEI PLUS 360";
+    document.title = "Serviços | TOTAL MEI";
     supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false }).then(({ data }) => setHist(data || []));
   }, []);
 

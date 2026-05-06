@@ -33,7 +33,7 @@ const Clientes = () => {
   const [form, setForm] = useState<any>(empty);
   const [editId, setEditId] = useState<string | null>(null);
 
-  useEffect(() => { document.title = "Clientes | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Clientes | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);

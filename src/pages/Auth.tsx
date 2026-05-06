@@ -19,7 +19,7 @@ const Auth = () => {
   const [nome, setNome] = useState("");
 
   useEffect(() => {
-    document.title = "Entrar | MEI PLUS 360";
+    document.title = "Entrar | TOTAL MEI";
     if (user) navigate("/dashboard", { replace: true });
   }, [user, navigate]);
 

@@ -18,7 +18,7 @@ const Dashboard = () => {
   const [data, setData] = useState({ recMes: 0, despMes: 0, recAno: 0, ultRec: [] as any[], totalClientes: 0, dasPend: null as any, prof: null as any });
 
   useEffect(() => {
-    document.title = "Dashboard | MEI PLUS 360";
+    document.title = "Dashboard | TOTAL MEI";
     if (!user) return;
     (async () => {
       const ano = new Date().getFullYear();

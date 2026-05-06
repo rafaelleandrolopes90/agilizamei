@@ -26,7 +26,7 @@ const NotasFiscais = () => {
   const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
   const [criarReceita, setCriarReceita] = useState(true);
 
-  useEffect(() => { document.title = "Notas Fiscais | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Notas Fiscais | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
