@@ -24,7 +24,7 @@ const PricingSection = () => {
     },
     {
       name: "Profissional",
-      price: "R$ 29",
+      price: "R$ 49",
       period: "/mês",
       description: "Para MEIs que querem crescer com controle total",
       featured: true,

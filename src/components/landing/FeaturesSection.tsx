@@ -1,22 +1,18 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { 
-  LayoutDashboard, 
-  Wallet, 
-  Receipt, 
-  Users, 
-  Calendar, 
-  UserCircle,
-  TrendingUp,
-  Bell,
+import {
+  LayoutDashboard,
+  Wallet,
+  Receipt,
+  Users,
+  Calendar,
   FileText,
-  PieChart
 } from "lucide-react";
 
 const FeaturesSection = () => {
   const features = [
     {
       icon: LayoutDashboard,
-      title: "Dashboard Inteligente",
+      title: "Painel Inteligente",
       description: "Visualize seu faturamento mensal e anual, acompanhe o limite do MEI e receba alertas de obrigações.",
     },
     {
@@ -46,17 +42,9 @@ const FeaturesSection = () => {
     },
   ];
 
-  const stats = [
-    { icon: TrendingUp, value: "98%", label: "Satisfação" },
-    { icon: Bell, value: "0", label: "Multas por atraso" },
-    { icon: PieChart, value: "30min", label: "Economizados/dia" },
-    { icon: UserCircle, value: "10mil+", label: "MEIs ativos" },
-  ];
-
   return (
     <section id="funcionalidades" className="py-24 bg-background">
       <div className="container px-4">
-        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
             Tudo que você precisa para{" "}
@@ -67,28 +55,10 @@ const FeaturesSection = () => {
           </p>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
-          {stats.map((stat, index) => (
-            <Card key={index} variant="stat" className="animate-slide-up" style={{ animationDelay: `${index * 0.1}s` }}>
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <stat.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Features Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, index) => (
-            <Card 
-              key={index} 
+            <Card
+              key={index}
               variant="feature"
               className="animate-slide-up"
               style={{ animationDelay: `${index * 0.1}s` }}
@@ -113,3 +83,4 @@ const FeaturesSection = () => {
 };
 
 export default FeaturesSection;
+
