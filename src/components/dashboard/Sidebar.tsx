@@ -59,11 +59,11 @@ const Sidebar = () => {
       <div className="p-4 flex items-center justify-between border-b border-sidebar-border">
         <Link to="/" className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow shrink-0">
-            <span className="text-primary-foreground font-bold text-sm">360</span>
+            <span className="text-primary-foreground font-bold text-sm">TM</span>
           </div>
           {!collapsed && (
             <span className="text-xl font-bold text-sidebar-foreground">
-              MEI PLUS<span className="text-sidebar-primary"> 360</span>
+              TOTAL<span className="text-sidebar-primary"> MEI</span>
             </span>
           )}
         </Link>
