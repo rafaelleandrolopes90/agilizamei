@@ -55,9 +55,9 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
           <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">360</span>
+            <span className="text-primary-foreground font-bold">TM</span>
           </div>
-          <span className="text-2xl font-bold">MEI PLUS<span className="text-gradient"> 360</span></span>
+          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
         </Link>
 
         <Card>
