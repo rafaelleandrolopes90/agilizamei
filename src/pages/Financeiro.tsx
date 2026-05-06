@@ -152,7 +152,7 @@ const Financeiro = () => {
       doc.setFontSize(8); doc.setTextColor(120);
       doc.text(`Gerado pelo TOTAL MEI - Página ${i}/${pages}`, 14, 290);
     }
-    doc.save(`relatorio-mei-plus-360-${ano}-${String(mes + 1).padStart(2, "0")}.pdf`);
+    doc.save(`relatorio-total-mei-${ano}-${String(mes + 1).padStart(2, "0")}.pdf`);
     toast.success("PDF gerado!");
   };
 
