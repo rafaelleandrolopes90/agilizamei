@@ -111,17 +111,26 @@ const Calendario = () => {
               {cells.map((d, i) => {
                 const evs = d ? eventosNoDia(d) : [];
                 const hoje = d && new Date().toDateString() === new Date(ano, mes, d).toDateString();
+                const ehDiaDAS = d === 20;
                 return (
                   <div key={i} className={cn(
-                    "aspect-square p-1 rounded-md border text-xs",
+                    "aspect-square p-1 rounded-md border text-xs relative group",
                     !d && "border-transparent",
                     d && "border-border hover:bg-muted/50",
                     hoje && "bg-primary/10 border-primary"
                   )}>
                     {d && (<>
                       <div className={cn("font-semibold", hoje && "text-primary")}>{d}</div>
+                      {ehDiaDAS && (
+                        <div
+                          className="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground text-[9px] font-bold leading-none"
+                          title="Vencimento da Guia DAS - Não perca o prazo!"
+                        >
+                          DAS
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-0.5 mt-1">
-                        {evs.slice(0, 3).map((e, j) => <span key={j} className={cn("w-1.5 h-1.5 rounded-full", CORES[e.cor] || "bg-primary")} />)}
+                        {evs.filter(e => !e.titulo?.includes("DAS")).slice(0, 3).map((e, j) => <span key={j} className={cn("w-1.5 h-1.5 rounded-full", CORES[e.cor] || "bg-primary")} />)}
                       </div>
                     </>)}
                   </div>
