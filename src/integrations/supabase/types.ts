@@ -212,6 +212,7 @@ export type Database = {
           id: string
           numero_nf: string
           status: string
+          tipo_nf: string
           tomador: string
           updated_at: string
           user_id: string
@@ -225,6 +226,7 @@ export type Database = {
           id?: string
           numero_nf: string
           status?: string
+          tipo_nf?: string
           tomador: string
           updated_at?: string
           user_id: string
@@ -238,6 +240,7 @@ export type Database = {
           id?: string
           numero_nf?: string
           status?: string
+          tipo_nf?: string
           tomador?: string
           updated_at?: string
           user_id?: string
@@ -249,11 +252,15 @@ export type Database = {
         Row: {
           atividade_principal: string | null
           cnpj: string | null
+          cpf: string | null
           created_at: string
           data_abertura: string | null
           email: string | null
           id: string
+          inscricao_estadual: string | null
+          inscricao_municipal: string | null
           logo_url: string | null
+          nome_completo: string | null
           nome_empresarial: string | null
           nome_fantasia: string | null
           telefone: string | null
@@ -262,11 +269,15 @@ export type Database = {
         Insert: {
           atividade_principal?: string | null
           cnpj?: string | null
+          cpf?: string | null
           created_at?: string
           data_abertura?: string | null
           email?: string | null
           id: string
+          inscricao_estadual?: string | null
+          inscricao_municipal?: string | null
           logo_url?: string | null
+          nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
           telefone?: string | null
@@ -275,11 +286,15 @@ export type Database = {
         Update: {
           atividade_principal?: string | null
           cnpj?: string | null
+          cpf?: string | null
           created_at?: string
           data_abertura?: string | null
           email?: string | null
           id?: string
+          inscricao_estadual?: string | null
+          inscricao_municipal?: string | null
           logo_url?: string | null
+          nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
           telefone?: string | null
@@ -344,6 +359,7 @@ export type Database = {
         Row: {
           cnpj: string | null
           created_at: string
+          dados_extras: Json | null
           email: string
           id: string
           mensagem: string | null
@@ -353,10 +369,12 @@ export type Database = {
           status: string
           telefone: string
           user_id: string
+          valor: number | null
         }
         Insert: {
           cnpj?: string | null
           created_at?: string
+          dados_extras?: Json | null
           email: string
           id?: string
           mensagem?: string | null
@@ -366,10 +384,12 @@ export type Database = {
           status?: string
           telefone: string
           user_id: string
+          valor?: number | null
         }
         Update: {
           cnpj?: string | null
           created_at?: string
+          dados_extras?: Json | null
           email?: string
           id?: string
           mensagem?: string | null
@@ -379,6 +399,7 @@ export type Database = {
           status?: string
           telefone?: string
           user_id?: string
+          valor?: number | null
         }
         Relationships: []
       }

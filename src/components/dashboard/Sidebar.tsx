@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import {
-  LayoutDashboard,
   Wallet,
   Receipt,
   Users,
@@ -31,18 +30,17 @@ const Sidebar = () => {
   };
 
   const menuItems = [
-    { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard" },
+    { icon: User, label: "Meu MEI", href: "/dashboard/perfil" },
     { icon: Wallet, label: "Financeiro", href: "/dashboard/financeiro" },
     { icon: Receipt, label: "DAS", href: "/dashboard/das" },
-    { icon: FileText, label: "Notas Fiscais", href: "/dashboard/notas" },
+    { icon: FileText, label: "Nota Fiscal", href: "/dashboard/notas" },
     { icon: Users, label: "Clientes", href: "/dashboard/clientes" },
     { icon: Calendar, label: "Calendário", href: "/dashboard/calendario" },
     { icon: Briefcase, label: "Serviços", href: "/dashboard/servicos" },
   ];
 
   const bottomItems = [
-    { icon: User, label: "Meu MEI", href: "/dashboard/perfil" },
-    { icon: Settings, label: "Configurações", href: "/dashboard/config" },
+    { icon: Settings, label: "Meu Espaço", href: "/dashboard/meu-espaco" },
     { icon: HelpCircle, label: "Ajuda", href: "/dashboard/ajuda" },
   ];
 
@@ -59,11 +57,11 @@ const Sidebar = () => {
       <div className="p-4 flex items-center justify-between border-b border-sidebar-border">
         <Link to="/" className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow shrink-0">
-            <span className="text-primary-foreground font-bold text-sm">360</span>
+            <span className="text-primary-foreground font-bold text-sm">TM</span>
           </div>
           {!collapsed && (
             <span className="text-xl font-bold text-sidebar-foreground">
-              MEI PLUS<span className="text-sidebar-primary"> 360</span>
+              TOTAL<span className="text-sidebar-primary"> MEI</span>
             </span>
           )}
         </Link>

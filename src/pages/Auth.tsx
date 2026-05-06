@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Loader2 } from "lucide-react";
 
 const Auth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -19,7 +20,7 @@ const Auth = () => {
   const [nome, setNome] = useState("");
 
   useEffect(() => {
-    document.title = "Entrar | MEI PLUS 360";
+    document.title = "Entrar | TOTAL MEI";
     if (user) navigate("/dashboard", { replace: true });
   }, [user, navigate]);
 
@@ -55,9 +56,9 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
           <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">360</span>
+            <span className="text-primary-foreground font-bold">TM</span>
           </div>
-          <span className="text-2xl font-bold">MEI PLUS<span className="text-gradient"> 360</span></span>
+          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
         </Link>
 
         <Card>
@@ -66,7 +67,7 @@ const Auth = () => {
             <CardDescription>Gerencie seu MEI em um só lugar</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="signin">
+            <Tabs defaultValue={searchParams.get("tab") === "signup" ? "signup" : "signin"}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="signin">Entrar</TabsTrigger>
                 <TabsTrigger value="signup">Criar conta</TabsTrigger>

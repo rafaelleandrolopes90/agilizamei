@@ -7,26 +7,50 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Plus, Loader2, FileText } from "lucide-react";
+import { ExternalLink, Plus, Loader2, FileText, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { formatCurrency, maskCpfCnpj } from "@/lib/validators";
 
-const NFSE_URL = "https://www.nfse.gov.br/EmissorNacional/Login";
+const TIPOS = [
+  {
+    id: "NFS-e",
+    nome: "NFS-e",
+    desc: "Nota Fiscal de Serviços Eletrônica — para prestadores de serviços.",
+    portal: "https://www.nfse.gov.br/EmissorNacional/Login",
+    botao: "Emitir NFS-e (Portal Nacional)",
+  },
+  {
+    id: "NF-e",
+    nome: "NF-e",
+    desc: "Nota Fiscal Eletrônica — para comércio e indústria (produtos).",
+    portal: "https://www.nfe.fazenda.gov.br/portal/principal.aspx",
+    botao: "Emitir NF-e (Portal SEFAZ)",
+  },
+  {
+    id: "NFC-e",
+    nome: "NFC-e",
+    desc: "Nota Fiscal de Consumidor Eletrônica — para vendas no varejo / balcão.",
+    portal: "https://www.gov.br/receitafederal/pt-br",
+    botao: "Emitir NFC-e (Portal SEFAZ Estadual)",
+    aviso: "A NFC-e é emitida pelo portal da SEFAZ do seu estado. Selecione seu estado para ser redirecionado.",
+  },
+] as const;
+
+type TipoId = typeof TIPOS[number]["id"];
 
 const NotasFiscais = () => {
   const { user } = useAuth();
   const [list, setList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<TipoId | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
-  const [criarReceita, setCriarReceita] = useState(true);
 
-  useEffect(() => { document.title = "Notas Fiscais | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Nota Fiscal | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
@@ -36,78 +60,94 @@ const NotasFiscais = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !open) return;
     setSaving(true);
     const valor = parseFloat(String(form.valor).replace(",", "."));
-    const payload = { ...form, valor, user_id: user.id };
+    const payload = { ...form, valor, tipo_nf: open, user_id: user.id };
     const { error } = await supabase.from("notas_fiscais").insert(payload);
-    if (error) { setSaving(false); return toast.error(error.message); }
-    if (criarReceita && form.status === "Emitida") {
-      await supabase.from("receitas").insert({
-        user_id: user.id, data: form.data_emissao,
-        descricao: `NF ${form.numero_nf} - ${form.descricao_servico}`.slice(0, 200),
-        categoria: "Prestação de Serviço", valor, cliente_nome: form.tomador,
-      });
-    }
     setSaving(false);
-    toast.success("Nota fiscal registrada"); setOpen(false);
+    if (error) return toast.error(error.message);
+    toast.success("Nota fiscal registrada"); setOpen(null);
     setForm({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
     load();
   };
 
   return (
     <DashboardLayout>
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-3xl font-bold">Notas Fiscais</h1>
-          <p className="text-muted-foreground">Emita e organize suas NFs</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-2" />Registrar NF</Button>
-          <Button variant="hero" asChild><a href={NFSE_URL} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />Emitir NFS-e</a></Button>
-        </div>
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold">Nota Fiscal</h1>
+        <p className="text-muted-foreground">Emita NFS-e, NF-e e NFC-e e organize seu histórico</p>
       </div>
 
-      <Card className="mb-6 bg-primary/5 border-primary/20">
-        <CardContent className="pt-6 text-sm">
-          Você será redirecionado para o Emissor Nacional NFS-e do governo federal. Tenha em mãos seus dados de acesso (CPF/CNPJ e senha).
-        </CardContent>
-      </Card>
+      <Tabs defaultValue="NFS-e">
+        <TabsList className="grid grid-cols-3 w-full max-w-md">
+          {TIPOS.map(t => <TabsTrigger key={t.id} value={t.id}>{t.nome}</TabsTrigger>)}
+        </TabsList>
 
-      <Card>
-        <CardHeader><CardTitle>Histórico de notas</CardTitle></CardHeader>
-        <CardContent>
-          {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> :
-            list.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma NF registrada</p> :
-            <div className="space-y-2">
-              {list.map(n => (
-                <div key={n.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+        {TIPOS.map(t => {
+          const itens = list.filter(n => (n.tipo_nf || "NFS-e") === t.id);
+          return (
+            <TabsContent key={t.id} value={t.id} className="mt-4 space-y-6">
+              <Card className="bg-primary/5 border-primary/20">
+                <CardContent className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
+                    <p className="font-semibold">{t.nome}</p>
+                    <p className="text-sm text-muted-foreground">{t.desc}</p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
-                    <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button variant="outline" onClick={() => setOpen(t.id)}><Plus className="w-4 h-4 mr-2" />Registrar {t.nome}</Button>
+                    <Button variant="hero" asChild><a href={t.portal} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />{t.botao}</a></Button>
                   </div>
-                </div>
-              ))}
-            </div>
-          }
-        </CardContent>
-      </Card>
+                </CardContent>
+              </Card>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+              {"aviso" in t && t.aviso && (
+                <Card className="border-warning/30 bg-warning/5">
+                  <CardContent className="pt-6 flex gap-3 text-sm">
+                    <AlertCircle className="w-5 h-5 text-warning shrink-0" />
+                    <p>{t.aviso}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card>
+                <CardHeader><CardTitle>Histórico de {t.nome}</CardTitle></CardHeader>
+                <CardContent>
+                  {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> :
+                    itens.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma {t.nome} registrada</p> :
+                    <div className="space-y-2">
+                      {itens.map(n => (
+                        <div key={n.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                          <div>
+                            <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
+                            <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  }
+                </CardContent>
+              </Card>
+            </TabsContent>
+          );
+        })}
+      </Tabs>
+
+      <Dialog open={open !== null} onOpenChange={v => !v && setOpen(null)}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>Registrar nota fiscal</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Registrar {open}</DialogTitle></DialogHeader>
           <form onSubmit={submit} className="space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div><Label>Número da NF *</Label><Input value={form.numero_nf || ""} onChange={e => setForm({ ...form, numero_nf: e.target.value })} required /></div>
               <div><Label>Data de emissão *</Label><Input type="date" value={form.data_emissao || ""} onChange={e => setForm({ ...form, data_emissao: e.target.value })} required /></div>
             </div>
-            <div><Label>Tomador *</Label><Input value={form.tomador || ""} onChange={e => setForm({ ...form, tomador: e.target.value })} required /></div>
+            <div><Label>Tomador / Destinatário *</Label><Input value={form.tomador || ""} onChange={e => setForm({ ...form, tomador: e.target.value })} required /></div>
             <div><Label>CNPJ/CPF do tomador</Label><Input value={form.cnpj_cpf_tomador || ""} onChange={e => setForm({ ...form, cnpj_cpf_tomador: maskCpfCnpj(e.target.value) })} /></div>
-            <div><Label>Descrição do serviço *</Label><Textarea value={form.descricao_servico || ""} onChange={e => setForm({ ...form, descricao_servico: e.target.value })} required /></div>
+            <div><Label>Descrição do serviço/produto *</Label><Textarea value={form.descricao_servico || ""} onChange={e => setForm({ ...form, descricao_servico: e.target.value })} required /></div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div><Label>Valor (R$) *</Label><Input type="number" step="0.01" value={form.valor || ""} onChange={e => setForm({ ...form, valor: e.target.value })} required /></div>
               <div>
@@ -118,12 +158,9 @@ const NotasFiscais = () => {
                 </Select>
               </div>
             </div>
-            <div className="flex items-center gap-2 p-3 bg-muted/40 rounded-lg">
-              <Checkbox id="rec" checked={criarReceita} onCheckedChange={v => setCriarReceita(!!v)} />
-              <Label htmlFor="rec" className="cursor-pointer">Lançar valor automaticamente como receita</Label>
-            </div>
+            <p className="text-xs text-muted-foreground">Notas com status "Emitida" são automaticamente somadas ao seu faturamento anual MEI.</p>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(null)}>Cancelar</Button>
               <Button type="submit" variant="hero" disabled={saving}>{saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Salvar</Button>
             </DialogFooter>
           </form>

@@ -30,23 +30,22 @@ const Financeiro = () => {
   const { user } = useAuth();
   const [receitas, setReceitas] = useState<any[]>([]);
   const [despesas, setDespesas] = useState<any[]>([]);
-  const [clientes, setClientes] = useState<any[]>([]);
+  
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<null | "receita" | "despesa">(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({});
 
-  useEffect(() => { document.title = "Financeiro | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "Financeiro | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
-    const [r, d, c] = await Promise.all([
+    const [r, d] = await Promise.all([
       supabase.from("receitas").select("*").order("data", { ascending: false }),
       supabase.from("despesas").select("*").order("data", { ascending: false }),
-      supabase.from("clientes").select("id, nome").order("nome"),
     ]);
-    setReceitas(r.data || []); setDespesas(d.data || []); setClientes(c.data || []);
+    setReceitas(r.data || []); setDespesas(d.data || []);
     setLoading(false);
   };
 
@@ -65,7 +64,7 @@ const Financeiro = () => {
     const table = open === "receita" ? "receitas" : "despesas";
     const payload: any = { ...form, valor: parseFloat(String(form.valor).replace(",", ".")), user_id: user.id };
     delete payload.id; delete payload.created_at; delete payload.updated_at;
-    if (open === "receita" && payload.cliente_id === "none") delete payload.cliente_id;
+    delete payload.cliente_id; delete payload.cliente_nome;
     const { error } = editId
       ? await supabase.from(table).update(payload).eq("id", editId)
       : await supabase.from(table).insert(payload);
@@ -106,7 +105,7 @@ const Financeiro = () => {
     const doc = new jsPDF();
     doc.setFillColor(37, 99, 235);
     doc.rect(0, 0, 210, 25, "F");
-    doc.setTextColor(255); doc.setFontSize(18); doc.text("MEI PLUS 360", 14, 16);
+    doc.setTextColor(255); doc.setFontSize(18); doc.text("TOTAL MEI", 14, 16);
     doc.setFontSize(10); doc.text("Relatório Financeiro", 14, 22);
     doc.setTextColor(0); doc.setFontSize(11);
     doc.text(`Período: ${now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}`, 14, 35);
@@ -151,9 +150,9 @@ const Financeiro = () => {
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
       doc.setFontSize(8); doc.setTextColor(120);
-      doc.text(`Gerado pelo MEI PLUS 360 - Página ${i}/${pages}`, 14, 290);
+      doc.text(`Gerado pelo TOTAL MEI - Página ${i}/${pages}`, 14, 290);
     }
-    doc.save(`relatorio-mei-plus-360-${ano}-${String(mes + 1).padStart(2, "0")}.pdf`);
+    doc.save(`relatorio-total-mei-${ano}-${String(mes + 1).padStart(2, "0")}.pdf`);
     toast.success("PDF gerado!");
   };
 
@@ -280,27 +279,12 @@ const Financeiro = () => {
               </Select>
             </div>
             <div>
-              <Label>Forma de pagamento</Label>
+              <Label>{open === "receita" ? "Forma de Recebimento" : "Forma de Pagamento"}</Label>
               <Select value={form.forma_pagamento || ""} onValueChange={v => setForm({ ...form, forma_pagamento: v })}>
                 <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                 <SelectContent>{PAG.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            {open === "receita" && (
-              <div>
-                <Label>Cliente</Label>
-                <Select value={form.cliente_id || "none"} onValueChange={v => setForm({ ...form, cliente_id: v === "none" ? null : v, cliente_nome: clientes.find(c => c.id === v)?.nome })}>
-                  <SelectTrigger><SelectValue placeholder="Opcional" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Sem cliente</SelectItem>
-                    {clientes.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            {open === "despesa" && (
-              <div><Label>Fornecedor</Label><Input value={form.fornecedor || ""} onChange={e => setForm({ ...form, fornecedor: e.target.value })} /></div>
-            )}
             <div><Label>Observações</Label><Textarea value={form.observacoes || ""} onChange={e => setForm({ ...form, observacoes: e.target.value })} /></div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(null)}>Cancelar</Button>

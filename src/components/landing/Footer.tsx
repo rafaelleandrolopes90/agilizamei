@@ -6,7 +6,7 @@ const Footer = () => {
       { label: "Funcionalidades", href: "/#funcionalidades" },
       { label: "Preços", href: "/#precos" },
       { label: "Serviços", href: "/#servicos" },
-      { label: "Dashboard", href: "/dashboard" },
+      { label: "Entrar", href: "/auth" },
     ],
     suporte: [
       { label: "Central de Ajuda", href: "#" },
@@ -28,10 +28,10 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-sm">360</span>
+                <span className="text-primary-foreground font-bold text-sm">TM</span>
               </div>
               <span className="text-xl font-bold">
-                MEI PLUS<span className="text-primary"> 360</span>
+                TOTAL<span className="text-primary"> MEI</span>
               </span>
             </Link>
             <p className="text-secondary-foreground/70 text-sm">
@@ -92,7 +92,7 @@ const Footer = () => {
         {/* Bottom */}
         <div className="pt-8 border-t border-secondary-foreground/10 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-secondary-foreground/50 text-sm">
-            © 2024 MEI PLUS 360. Todos os direitos reservados.
+            © 2024 TOTAL MEI. Todos os direitos reservados.
           </p>
           <p className="text-secondary-foreground/50 text-sm">
             Feito com ❤️ para empreendedores brasileiros

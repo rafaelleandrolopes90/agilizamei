@@ -5,47 +5,163 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Edit, XCircle, CreditCard, Award, Loader2 } from "lucide-react";
+import { FileText, Edit, XCircle, CreditCard, Award, Loader2, Lock, Info } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { formatCurrency, maskCpfCnpj, maskTelefone } from "@/lib/validators";
+import { formatCurrency, maskTelefone } from "@/lib/validators";
 
-const SERVICOS = [
-  { id: "declaracao_anual", nome: "Declaração Anual do MEI (DASN-SIMEI)", desc: "Realizamos sua declaração anual obrigatória de forma rápida e segura, evitando multas.", preco: 79, prazo: "Até 2 dias úteis", icon: FileText, popular: false },
-  { id: "alteracao_dados", nome: "Alteração de Dados do CNPJ", desc: "Altere endereço, atividade, nome fantasia ou qualquer dado do seu CNPJ.", preco: 79, prazo: "Até 3 dias úteis", icon: Edit, popular: false },
-  { id: "baixa_cnpj", nome: "Fechar / Baixar CNPJ", desc: "Encerramento do CNPJ MEI corretamente, evitando débitos futuros.", preco: 99, prazo: "Até 5 dias úteis", icon: XCircle, popular: false },
-  { id: "parcelamento_debitos", nome: "Parcelamento / Regularização", desc: "Regularize seus débitos com a Receita Federal e INSS.", preco: 99, prazo: "Até 5 dias úteis", icon: CreditCard, popular: true },
-  { id: "documentacao_oficial", nome: "Documentação Oficial do MEI", desc: "Obtenha CCMEI, comprovante de inscrição e mais.", preco: 69, prazo: "Até 1 dia útil", icon: Award, popular: false },
+type ServicoId = "declaracao_anual" | "alteracao_dados" | "baixa_cnpj" | "parcelamento_debitos" | "documentacao_oficial";
+
+const SERVICOS: { id: ServicoId; nome: string; desc: string; preco: number; prazo: string; icon: any; popular?: boolean }[] = [
+  { id: "declaracao_anual", nome: "Declaração Anual do MEI (DASN-SIMEI)", desc: "Sua declaração anual obrigatória feita com segurança e no prazo.", preco: 79, prazo: "Até 2 dias úteis", icon: FileText },
+  { id: "alteracao_dados", nome: "Alteração de Dados do CNPJ", desc: "Altere endereço, atividade ou qualquer dado do seu CNPJ.", preco: 79, prazo: "Até 3 dias úteis", icon: Edit },
+  { id: "baixa_cnpj", nome: "Fechar / Baixar CNPJ", desc: "Encerramento correto do CNPJ sem dívidas futuras.", preco: 99, prazo: "Até 5 dias úteis", icon: XCircle },
+  { id: "parcelamento_debitos", nome: "Parcelamento / Regularização de Débitos", desc: "Regularize seus débitos com a Receita Federal e INSS.", preco: 99, prazo: "Até 5 dias úteis", icon: CreditCard, popular: true },
+  { id: "documentacao_oficial", nome: "Documentação Oficial do MEI", desc: "Certificado MEI, CCMEI e documentos oficiais do seu CNPJ.", preco: 69, prazo: "Até 1 dia útil", icon: Award },
+];
+
+const DOCS_OFICIAIS = [
+  "Certificado da Condição de MEI (CCMEI)",
+  "Comprovante de Inscrição e de Situação Cadastral (Cartão CNPJ)",
+  "Relatório de Situação Fiscal",
+  "Comprovante de Optante pelo Simples Nacional",
 ];
 
 const Servicos = () => {
   const { user } = useAuth();
-  const [open, setOpen] = useState<any>(null);
+  const [perfil, setPerfil] = useState<any>(null);
+  const [open, setOpen] = useState<typeof SERVICOS[number] | null>(null);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({});
   const [hist, setHist] = useState<any[]>([]);
 
   useEffect(() => {
-    document.title = "Serviços | MEI PLUS 360";
-    supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false }).then(({ data }) => setHist(data || []));
-  }, []);
+    document.title = "Serviços | TOTAL MEI";
+    if (!user) return;
+    (async () => {
+      const [{ data: p }, { data: h }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false }),
+      ]);
+      setPerfil(p);
+      setHist(h || []);
+    })();
+  }, [user]);
 
-  const openSolic = (s: any) => { setForm({ servico_id: s.id, servico_nome: s.nome, email: user?.email || "" }); setOpen(s); };
+  const openSolic = (s: typeof SERVICOS[number]) => {
+    setForm({
+      nome_completo: perfil?.nome_completo || perfil?.nome_empresarial || "",
+      cpf: perfil?.cpf || "",
+      cnpj: perfil?.cnpj || "",
+      email: perfil?.email || user?.email || "",
+      telefone: perfil?.telefone || "",
+      documentos_solicitados: [] as string[],
+    });
+    setOpen(s);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !open) return;
     setSaving(true);
-    const { error } = await supabase.from("solicitacoes_servicos").insert({ ...form, user_id: user.id });
+    const { nome_completo, cpf, cnpj, email, telefone, ...extras } = form;
+    const payload: any = {
+      user_id: user.id,
+      servico_id: open.id,
+      servico_nome: open.nome,
+      nome: nome_completo,
+      email,
+      telefone,
+      cnpj,
+      valor: open.preco,
+      dados_extras: { cpf, ...extras },
+      mensagem: extras.o_que_deseja_alterar || extras.observacoes || null,
+    };
+    const { error } = await supabase.from("solicitacoes_servicos").insert(payload);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Solicitação enviada com sucesso! Entraremos em contato em breve.");
+    toast.success("Solicitação enviada! Entraremos em contato em breve.");
     setOpen(null); setForm({});
     const { data } = await supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false });
     setHist(data || []);
+  };
+
+  const toggleDoc = (doc: string) => {
+    const cur: string[] = form.documentos_solicitados || [];
+    setForm({ ...form, documentos_solicitados: cur.includes(doc) ? cur.filter(d => d !== doc) : [...cur, doc] });
+  };
+
+  const renderCamposExtras = () => {
+    if (!open) return null;
+    switch (open.id) {
+      case "declaracao_anual":
+        return <>
+          <div>
+            <Label>Ano-Calendário da Declaração *</Label>
+            <Select value={form.ano_declaracao || ""} onValueChange={v => setForm({ ...form, ano_declaracao: v })}>
+              <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+              <SelectContent>{["2024", "2023", "2022", "2021"].map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div><Label>Receita Bruta Total do Simples Nacional (R$) *</Label><Input type="number" step="0.01" value={form.receita_simples_nacional || ""} onChange={e => setForm({ ...form, receita_simples_nacional: e.target.value })} required /></div>
+          <div><Label>Receita de Comércio e Indústria (R$) *</Label><Input type="number" step="0.01" value={form.receita_comercio_industria || ""} onChange={e => setForm({ ...form, receita_comercio_industria: e.target.value })} required /></div>
+          <div><Label>Receita de Prestação de Serviços (R$) *</Label><Input type="number" step="0.01" value={form.receita_prestacao_servicos || ""} onChange={e => setForm({ ...form, receita_prestacao_servicos: e.target.value })} required /></div>
+          <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/40">
+            <Checkbox id="emp" checked={!!form.teve_empregado} onCheckedChange={v => setForm({ ...form, teve_empregado: !!v })} />
+            <Label htmlFor="emp" className="cursor-pointer text-sm">Possuo empregado registrado no período</Label>
+          </div>
+        </>;
+      case "alteracao_dados":
+        return <>
+          <div>
+            <Label>O que deseja alterar em seu CNPJ? *</Label>
+            <Textarea
+              placeholder="Ex: Quero alterar o endereço para... / Incluir a atividade de... / Alterar o nome fantasia para..."
+              value={form.o_que_deseja_alterar || ""}
+              onChange={e => setForm({ ...form, o_que_deseja_alterar: e.target.value })}
+              required rows={4}
+            />
+          </div>
+          <div><Label>Login do GOV.BR (CPF) *</Label><Input value={form.login_govbr || ""} onChange={e => setForm({ ...form, login_govbr: e.target.value })} required /></div>
+          <div><Label>Senha do GOV.BR *</Label><Input type="password" value={form.senha_govbr || ""} onChange={e => setForm({ ...form, senha_govbr: e.target.value })} required /></div>
+          <AvisoSeguranca />
+        </>;
+      case "baixa_cnpj":
+        return <>
+          <div><Label>Login do GOV.BR (CPF) *</Label><Input value={form.login_govbr || ""} onChange={e => setForm({ ...form, login_govbr: e.target.value })} required /></div>
+          <div><Label>Senha do GOV.BR *</Label><Input type="password" value={form.senha_govbr || ""} onChange={e => setForm({ ...form, senha_govbr: e.target.value })} required /></div>
+          <AvisoSeguranca />
+        </>;
+      case "parcelamento_debitos":
+        return <>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div><Label>Título de Eleitor *</Label><Input placeholder="0000 0000 0000" value={form.titulo_eleitor || ""} onChange={e => setForm({ ...form, titulo_eleitor: e.target.value })} required /></div>
+            <div><Label>Data de Nascimento *</Label><Input type="date" value={form.data_nascimento || ""} onChange={e => setForm({ ...form, data_nascimento: e.target.value })} required /></div>
+          </div>
+          <div><Label>Último Recibo de Entrega do IRPF *</Label><Input placeholder="Número do recibo ou 'Isento'" value={form.ultimo_recibo_irpf || ""} onChange={e => setForm({ ...form, ultimo_recibo_irpf: e.target.value })} required /></div>
+          <div><Label>Senha do GOV.BR *</Label><Input type="password" value={form.senha_govbr || ""} onChange={e => setForm({ ...form, senha_govbr: e.target.value })} required /></div>
+          <AvisoSeguranca />
+        </>;
+      case "documentacao_oficial":
+        return <>
+          <div>
+            <Label>Documentos Desejados *</Label>
+            <div className="space-y-2 mt-2">
+              {DOCS_OFICIAIS.map(doc => (
+                <div key={doc} className="flex items-start gap-2 p-2 rounded hover:bg-muted/40">
+                  <Checkbox id={doc} checked={(form.documentos_solicitados || []).includes(doc)} onCheckedChange={() => toggleDoc(doc)} />
+                  <Label htmlFor={doc} className="cursor-pointer text-sm leading-tight">{doc}</Label>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>;
+    }
   };
 
   return (
@@ -95,18 +211,28 @@ const Servicos = () => {
       )}
 
       <Dialog open={!!open} onOpenChange={v => !v && setOpen(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Solicitar: {open?.nome}</DialogTitle>
+            <DialogDescription>Valor: {open && formatCurrency(open.preco)} • {open?.prazo}</DialogDescription>
           </DialogHeader>
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 flex gap-2 text-xs">
+            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <p>Seus dados foram preenchidos automaticamente com as informações do seu perfil. Caso estejam desatualizados, acesse <strong>Meu MEI</strong> para corrigi-los.</p>
+          </div>
           <form onSubmit={submit} className="space-y-4">
-            <div><Label>Seu nome *</Label><Input value={form.nome || ""} onChange={e => setForm({ ...form, nome: e.target.value })} required /></div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>Telefone *</Label><Input value={form.telefone || ""} onChange={e => setForm({ ...form, telefone: maskTelefone(e.target.value) })} required /></div>
-              <div><Label>E-mail *</Label><Input type="email" value={form.email || ""} onChange={e => setForm({ ...form, email: e.target.value })} required /></div>
+              <div><Label>Nome Completo *</Label><Input value={form.nome_completo || ""} disabled /></div>
+              <div><Label>CPF *</Label><Input value={form.cpf || ""} disabled /></div>
             </div>
-            <div><Label>CNPJ</Label><Input value={form.cnpj || ""} onChange={e => setForm({ ...form, cnpj: maskCpfCnpj(e.target.value) })} /></div>
-            <div><Label>Conte mais sobre sua situação</Label><Textarea value={form.mensagem || ""} onChange={e => setForm({ ...form, mensagem: e.target.value })} /></div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div><Label>CNPJ *</Label><Input value={form.cnpj || ""} disabled /></div>
+              <div><Label>E-mail *</Label><Input value={form.email || ""} disabled /></div>
+            </div>
+            <div><Label>Telefone para Contato *</Label><Input value={form.telefone || ""} onChange={e => setForm({ ...form, telefone: maskTelefone(e.target.value) })} required /></div>
+
+            {renderCamposExtras()}
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(null)}>Cancelar</Button>
               <Button type="submit" variant="hero" disabled={saving}>{saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Enviar solicitação</Button>
@@ -117,5 +243,12 @@ const Servicos = () => {
     </DashboardLayout>
   );
 };
+
+const AvisoSeguranca = () => (
+  <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 flex gap-2 text-xs">
+    <Lock className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+    <p>🔒 Seus dados de acesso são utilizados exclusivamente para a realização do serviço e não ficam armazenados em nosso sistema.</p>
+  </div>
+);
 
 export default Servicos;

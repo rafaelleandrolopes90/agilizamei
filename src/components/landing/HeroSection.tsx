@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Sparkles, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
+import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 
 const HeroSection = () => {
   const highlights = [
@@ -10,26 +11,32 @@ const HeroSection = () => {
     "Emissão de notas fiscais",
   ];
 
+  const barData = [
+    { mes: "Jan", Receitas: 6200, Despesas: 1800 },
+    { mes: "Fev", Receitas: 7100, Despesas: 2100 },
+    { mes: "Mar", Receitas: 5900, Despesas: 1700 },
+    { mes: "Abr", Receitas: 8300, Despesas: 2400 },
+    { mes: "Mai", Receitas: 7800, Despesas: 2000 },
+    { mes: "Jun", Receitas: 8450, Despesas: 2130 },
+  ];
+  const pieData = [
+    { name: "Aluguel", value: 800 },
+    { name: "Material", value: 430 },
+    { name: "Transporte", value: 380 },
+    { name: "Software", value: 320 },
+    { name: "Outros", value: 200 },
+  ];
+  const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--destructive))"];
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-hero">
-      {/* Background Effects */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: "1s" }} />
-        <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-primary-glow/5 rounded-full blur-2xl animate-float" />
       </div>
-
-      {/* Grid Pattern Overlay */}
-      <div 
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }}
-      />
 
       <div className="container relative z-10 px-4 pt-24 pb-16">
         <div className="max-w-4xl mx-auto text-center">
-          {/* Badge */}
           <div className="animate-slide-up mb-8">
             <Badge variant="outline" className="border-primary-foreground/30 text-primary-foreground/90 px-4 py-2 text-sm">
               <Sparkles className="w-4 h-4 mr-2" />
@@ -37,71 +44,98 @@ const HeroSection = () => {
             </Badge>
           </div>
 
-          {/* Headline */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-primary-foreground mb-6 animate-slide-up" style={{ animationDelay: "0.1s" }}>
             Gerencie seu MEI
             <br />
             <span className="text-gradient">com simplicidade</span>
           </h1>
 
-          {/* Subheadline */}
           <p className="text-lg md:text-xl text-primary-foreground/70 max-w-2xl mx-auto mb-8 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-            Controle financeiro, notas fiscais, lembretes de DAS e muito mais. 
+            Controle financeiro, notas fiscais, lembretes de DAS e muito mais.
             Tudo que seu negócio precisa em um único lugar.
           </p>
 
-          {/* Highlights */}
           <div className="flex flex-wrap justify-center gap-4 mb-10 animate-slide-up" style={{ animationDelay: "0.3s" }}>
             {highlights.map((item, index) => (
-              <div 
-                key={index}
-                className="flex items-center gap-2 text-primary-foreground/80"
-              >
+              <div key={index} className="flex items-center gap-2 text-primary-foreground/80">
                 <CheckCircle2 className="w-5 h-5 text-primary" />
                 <span className="text-sm font-medium">{item}</span>
               </div>
             ))}
           </div>
 
-          {/* CTAs */}
           <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: "0.4s" }}>
             <Button size="xl" variant="hero" asChild>
-              <Link to="/dashboard">
-                Começar Grátis
+              <Link to="/auth?tab=signup">
+                Criar Conta Grátis
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Link>
             </Button>
             <Button size="xl" variant="hero-outline" asChild>
-              <a href="#funcionalidades">
-                Conhecer Funcionalidades
-              </a>
+              <Link to="/auth?tab=signin">
+                Já tenho conta - Entrar
+              </Link>
             </Button>
           </div>
 
-          {/* Trust Badge */}
           <p className="mt-8 text-sm text-primary-foreground/50 animate-fade-in" style={{ animationDelay: "0.6s" }}>
             Sem cartão de crédito • Comece em menos de 2 minutos
           </p>
         </div>
 
-        {/* Dashboard Preview */}
+        {/* Mockup de dashboard fictício */}
         <div className="mt-16 max-w-5xl mx-auto animate-slide-up" style={{ animationDelay: "0.5s" }}>
           <div className="relative">
             <div className="absolute -inset-4 bg-gradient-primary rounded-3xl opacity-20 blur-xl" />
             <div className="relative glass rounded-2xl p-2 shadow-2xl">
               <div className="bg-card rounded-xl overflow-hidden">
-                <div className="h-8 bg-muted flex items-center px-4 gap-2">
-                  <div className="w-3 h-3 rounded-full bg-destructive/50" />
-                  <div className="w-3 h-3 rounded-full bg-warning/50" />
-                  <div className="w-3 h-3 rounded-full bg-success/50" />
+                <div className="h-8 bg-muted flex items-center px-4 gap-2 justify-between">
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full bg-destructive/50" />
+                    <div className="w-3 h-3 rounded-full bg-warning/50" />
+                    <div className="w-3 h-3 rounded-full bg-success/50" />
+                  </div>
+                  <Badge className="bg-accent text-accent-foreground text-[10px]">Experimente Grátis</Badge>
                 </div>
-                <div className="p-6 bg-gradient-card min-h-[300px] flex items-center justify-center">
-                  <div className="text-center text-muted-foreground">
-                    <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
-                      <span className="text-2xl font-bold text-primary-foreground">360</span>
+                <div className="p-6 bg-gradient-card">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div className="rounded-xl p-4 bg-success/10 border border-success/30">
+                      <div className="flex items-center gap-2 text-success text-xs"><TrendingUp className="w-4 h-4" />Receitas do Mês</div>
+                      <p className="text-2xl font-bold text-foreground mt-2">R$ 8.450,00</p>
                     </div>
-                    <p className="font-medium">Dashboard MEI PLUS 360</p>
-                    <p className="text-sm mt-1">Acesse o dashboard para visualizar</p>
+                    <div className="rounded-xl p-4 bg-destructive/10 border border-destructive/30">
+                      <div className="flex items-center gap-2 text-destructive text-xs"><TrendingDown className="w-4 h-4" />Despesas do Mês</div>
+                      <p className="text-2xl font-bold text-foreground mt-2">R$ 2.130,00</p>
+                    </div>
+                    <div className="rounded-xl p-4 bg-primary/10 border border-primary/30">
+                      <div className="flex items-center gap-2 text-primary text-xs"><Wallet className="w-4 h-4" />Saldo</div>
+                      <p className="text-2xl font-bold text-foreground mt-2">R$ 6.320,00</p>
+                    </div>
+                  </div>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="rounded-xl p-3 bg-background/60 border border-border">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2">Receitas x Despesas (Jan-Jun)</p>
+                      <ResponsiveContainer width="100%" height={160}>
+                        <BarChart data={barData}>
+                          <XAxis dataKey="mes" stroke="hsl(var(--muted-foreground))" fontSize={10} />
+                          <YAxis hide />
+                          <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                          <Bar dataKey="Receitas" fill="hsl(var(--success))" radius={[3, 3, 0, 0]} />
+                          <Bar dataKey="Despesas" fill="hsl(var(--destructive))" radius={[3, 3, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="rounded-xl p-3 bg-background/60 border border-border">
+                      <p className="text-xs font-semibold text-muted-foreground mb-2">Despesas por categoria</p>
+                      <ResponsiveContainer width="100%" height={160}>
+                        <PieChart>
+                          <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={55}>
+                            {pieData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                          </Pie>
+                          <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
                 </div>
               </div>

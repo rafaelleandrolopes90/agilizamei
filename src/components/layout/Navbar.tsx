@@ -24,10 +24,10 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-              <span className="text-primary-foreground font-bold text-sm">360</span>
+              <span className="text-primary-foreground font-bold text-sm">TM</span>
             </div>
             <span className="text-xl font-bold text-foreground">
-              MEI PLUS<span className="text-gradient"> 360</span>
+              TOTAL<span className="text-gradient"> MEI</span>
             </span>
           </Link>
 
@@ -47,15 +47,14 @@ const Navbar = () => {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             <Button variant="ghost" asChild>
-              <Link to="/login">
+              <Link to="/auth?tab=signin">
                 <LogIn className="w-4 h-4 mr-2" />
-                Entrar
+                Já tenho conta - Entrar
               </Link>
             </Button>
             <Button variant="hero" asChild>
-              <Link to="/dashboard">
-                <LayoutDashboard className="w-4 h-4 mr-2" />
-                Dashboard
+              <Link to="/auth?tab=signup">
+                Criar Conta
               </Link>
             </Button>
           </div>
@@ -90,15 +89,14 @@ const Navbar = () => {
           ))}
           <div className="flex flex-col gap-3 pt-4 border-t border-border">
             <Button variant="outline" asChild className="w-full">
-              <Link to="/login" onClick={() => setIsOpen(false)}>
+              <Link to="/auth?tab=signin" onClick={() => setIsOpen(false)}>
                 <LogIn className="w-4 h-4 mr-2" />
-                Entrar
+                Já tenho conta - Entrar
               </Link>
             </Button>
             <Button variant="hero" asChild className="w-full">
-              <Link to="/dashboard" onClick={() => setIsOpen(false)}>
-                <LayoutDashboard className="w-4 h-4 mr-2" />
-                Dashboard
+              <Link to="/auth?tab=signup" onClick={() => setIsOpen(false)}>
+                Criar Conta
               </Link>
             </Button>
           </div>

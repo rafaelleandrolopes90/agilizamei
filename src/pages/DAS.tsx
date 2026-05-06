@@ -3,22 +3,15 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Plus, Calculator, Loader2, Receipt } from "lucide-react";
+import { ExternalLink, Plus, Loader2, Receipt, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/validators";
-
-const ATIVIDADES = [
-  { l: "Comércio (ICMS) - 1,0%", inss: 75.90, taxa: 1, label: "ICMS" },
-  { l: "Indústria (ICMS+IPI) - 1,5%", inss: 75.90, taxa: 1.5, label: "ICMS+IPI" },
-  { l: "Serviços (ISS) - 5,0%", inss: 75.90, taxa: 5, label: "ISS" },
-  { l: "Serviços (INSS) - 6,0%", inss: 75.90, taxa: 6, label: "INSS extra" },
-];
 
 const PGDAS_URL = "https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao";
 
@@ -29,9 +22,8 @@ const DAS = () => {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ status: "Pendente" });
-  const [calc, setCalc] = useState({ valor: "", atividade: 0 });
 
-  useEffect(() => { document.title = "DAS | MEI PLUS 360"; load(); }, []);
+  useEffect(() => { document.title = "DAS | TOTAL MEI"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
@@ -50,12 +42,13 @@ const DAS = () => {
     toast.success("Guia registrada"); setOpen(false); setForm({ status: "Pendente" }); load();
   };
 
-  const ativo = ATIVIDADES[calc.atividade];
-  const valorFat = parseFloat(String(calc.valor).replace(",", ".")) || 0;
-  const tributo = valorFat * (ativo.taxa / 100);
-  const totalDAS = ativo.inss + tributo;
-
   const statusVariant = (s: string): any => s === "Paga" ? "default" : s === "Vencida" ? "destructive" : s === "Parcelada" ? "secondary" : "outline";
+
+  // Próximo vencimento (dia 20 do mês atual ou seguinte)
+  const hoje = new Date();
+  const proxVenc = new Date(hoje.getFullYear(), hoje.getMonth(), 20);
+  if (hoje.getDate() > 20) proxVenc.setMonth(proxVenc.getMonth() + 1);
+  const diasAteVenc = Math.ceil((proxVenc.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
 
   return (
     <DashboardLayout>
@@ -67,41 +60,24 @@ const DAS = () => {
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setOpen(true)}><Plus className="w-4 h-4 mr-2" />Registrar guia</Button>
           <Button variant="hero" asChild>
-            <a href={PGDAS_URL} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />Gerar guia DAS</a>
+            <a href={PGDAS_URL} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />Acessar PGDAS-D</a>
           </Button>
         </div>
       </div>
 
-      <Card className="mb-6 bg-primary/5 border-primary/20">
-        <CardContent className="pt-6 text-sm">
-          Você será redirecionado para o portal oficial da Receita Federal (PGDAS-D). Tenha em mãos seu CNPJ e senha do Simples Nacional.
+      <Card className="mb-6 border-warning/40 bg-warning/5">
+        <CardContent className="pt-6 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-warning mt-0.5 shrink-0" />
+          <div className="text-sm">
+            <p className="font-semibold">Próximo vencimento: dia 20 ({diasAteVenc > 0 ? `em ${diasAteVenc} dias` : "hoje"})</p>
+            <p className="text-muted-foreground">A guia DAS-MEI tem valor fixo mensal definido pela Receita Federal. Acesse o PGDAS-D para emitir e pagar.</p>
+          </div>
         </CardContent>
       </Card>
 
-      <Card className="mb-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Calculator className="w-5 h-5" />Calculadora DAS</CardTitle>
-          <CardDescription>Estimativa simples baseada no faturamento do mês</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <Label>Faturamento do mês (R$)</Label>
-              <Input type="number" step="0.01" value={calc.valor} onChange={e => setCalc({ ...calc, valor: e.target.value })} />
-            </div>
-            <div>
-              <Label>Atividade</Label>
-              <Select value={String(calc.atividade)} onValueChange={v => setCalc({ ...calc, atividade: Number(v) })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{ATIVIDADES.map((a, i) => <SelectItem key={i} value={String(i)}>{a.l}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-lg bg-muted/50"><p className="text-xs text-muted-foreground">INSS</p><p className="text-lg font-bold">{formatCurrency(ativo.inss)}</p></div>
-            <div className="p-4 rounded-lg bg-muted/50"><p className="text-xs text-muted-foreground">{ativo.label}</p><p className="text-lg font-bold">{formatCurrency(tributo)}</p></div>
-            <div className="p-4 rounded-lg bg-primary/10 border border-primary/30"><p className="text-xs text-muted-foreground">Total estimado</p><p className="text-lg font-bold text-primary">{formatCurrency(totalDAS)}</p></div>
-          </div>
+      <Card className="mb-6 bg-primary/5 border-primary/20">
+        <CardContent className="pt-6 text-sm">
+          Você será redirecionado para o portal oficial da Receita Federal (PGDAS-D). Tenha em mãos seu CNPJ e senha do Simples Nacional.
         </CardContent>
       </Card>
 
@@ -157,3 +133,4 @@ const DAS = () => {
 };
 
 export default DAS;
+
