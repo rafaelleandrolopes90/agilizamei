@@ -30,14 +30,6 @@ const TIPOS = [
     portal: "https://www.nfe.fazenda.gov.br/portal/principal.aspx",
     botao: "Emitir NF-e (Portal SEFAZ)",
   },
-  {
-    id: "NFC-e",
-    nome: "NFC-e",
-    desc: "Nota Fiscal de Consumidor Eletrônica — para vendas no varejo / balcão.",
-    portal: "https://www.gov.br/receitafederal/pt-br",
-    botao: "Emitir NFC-e (Portal SEFAZ Estadual)",
-    aviso: "A NFC-e é emitida pelo portal da SEFAZ do seu estado. Selecione seu estado para ser redirecionado.",
-  },
 ] as const;
 
 type TipoId = typeof TIPOS[number]["id"];
@@ -76,13 +68,40 @@ const NotasFiscais = () => {
     <DashboardLayout>
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Nota Fiscal</h1>
-        <p className="text-muted-foreground">Emita NFS-e, NF-e e NFC-e e organize seu histórico</p>
+        <p className="text-muted-foreground">Emita NFS-e e NF-e e organize seu histórico</p>
       </div>
 
-      <Tabs defaultValue="NFS-e">
+      <Tabs defaultValue="historico">
         <TabsList className="grid grid-cols-3 w-full max-w-md">
+          <TabsTrigger value="historico">Nota Fiscal</TabsTrigger>
           {TIPOS.map(t => <TabsTrigger key={t.id} value={t.id}>{t.nome}</TabsTrigger>)}
         </TabsList>
+
+        <TabsContent value="historico" className="mt-4">
+          <Card>
+            <CardHeader><CardTitle>Histórico geral de notas fiscais</CardTitle></CardHeader>
+            <CardContent>
+              {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> :
+                list.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma nota registrada</p> :
+                <div className="space-y-2">
+                  {list.map(n => (
+                    <div key={n.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                      <div>
+                        <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
+                        <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant="outline">{n.tipo_nf || "NFS-e"}</Badge>
+                        <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
+                        <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              }
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {TIPOS.map(t => {
           const itens = list.filter(n => (n.tipo_nf || "NFS-e") === t.id);

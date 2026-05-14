@@ -112,13 +112,8 @@ const PricingSection = () => {
               </CardContent>
 
               <CardFooter>
-                <Button 
-                  className="w-full" 
-                  size="lg"
-                  variant={plan.featured ? "secondary" : "hero"}
-                  asChild
-                >
-                  <Link to="/dashboard">
+                <Button className="w-full" size="lg" variant={plan.featured ? "secondary" : "hero"} asChild>
+                  <Link to="/cadastro">
                     {plan.cta}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>

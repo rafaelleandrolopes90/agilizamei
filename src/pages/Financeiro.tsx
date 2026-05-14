@@ -26,10 +26,13 @@ const COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--success)
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
+const LIMITE_MEI = 81000;
+
 const Financeiro = () => {
   const { user } = useAuth();
   const [receitas, setReceitas] = useState<any[]>([]);
   const [despesas, setDespesas] = useState<any[]>([]);
+  const [faturamentoNF, setFaturamentoNF] = useState(0);
   
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<null | "receita" | "despesa">(null);
@@ -41,11 +44,15 @@ const Financeiro = () => {
 
   const load = async () => {
     setLoading(true);
-    const [r, d] = await Promise.all([
+    const ano = new Date().getFullYear();
+    const [r, d, nfs] = await Promise.all([
       supabase.from("receitas").select("*").order("data", { ascending: false }),
       supabase.from("despesas").select("*").order("data", { ascending: false }),
+      supabase.from("notas_fiscais").select("valor")
+        .gte("data_emissao", `${ano}-01-01`).lte("data_emissao", `${ano}-12-31`).eq("status", "Emitida"),
     ]);
     setReceitas(r.data || []); setDespesas(d.data || []);
+    setFaturamentoNF((nfs.data || []).reduce((s, x) => s + Number(x.valor), 0));
     setLoading(false);
   };
 
@@ -175,6 +182,29 @@ const Financeiro = () => {
         <StatsCard title="Despesas (mês)" value={formatCurrency(totalDespesasMes)} icon={TrendingDown} variant="destructive" />
         <StatsCard title="Saldo" value={formatCurrency(saldo)} icon={Wallet} variant={saldo >= 0 ? "default" : "warning"} />
       </div>
+
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Limite Anual MEI ({new Date().getFullYear()})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {(() => {
+            const pct = (faturamentoNF / LIMITE_MEI) * 100;
+            return <>
+              <div className="flex justify-between text-sm mb-2">
+                <span className="font-semibold">{formatCurrency(faturamentoNF)} de {formatCurrency(LIMITE_MEI)}</span>
+                <span className={pct >= 90 ? "text-destructive font-bold" : pct >= 75 ? "text-warning font-semibold" : "text-muted-foreground"}>
+                  {pct.toFixed(1)}% utilizado
+                </span>
+              </div>
+              <div className="w-full h-3 rounded-full bg-muted overflow-hidden">
+                <div className={`h-full transition-all ${pct >= 90 ? "bg-destructive" : pct >= 75 ? "bg-warning" : "bg-success"}`} style={{ width: `${Math.min(100, pct)}%` }} />
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">Baseado em Notas Fiscais emitidas no ano. Limite anual MEI: R$ 81.000,00.</p>
+            </>;
+          })()}
+        </CardContent>
+      </Card>
 
       {alertaDespesa && (
         <Card className="mb-6 border-warning/50 bg-warning/5">
