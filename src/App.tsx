@@ -6,7 +6,10 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
+import Login from "./pages/Login";
+import Cadastro from "./pages/Cadastro";
+import EsqueciSenha from "./pages/EsqueciSenha";
+import RedefinirSenha from "./pages/RedefinirSenha";
 import Clientes from "./pages/Clientes";
 import Financeiro from "./pages/Financeiro";
 import DAS from "./pages/DAS";
@@ -15,6 +18,8 @@ import Calendario from "./pages/Calendario";
 import Servicos from "./pages/Servicos";
 import Perfil from "./pages/Perfil";
 import MeuEspaco from "./pages/MeuEspaco";
+import Assinatura from "./pages/Assinatura";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,7 +35,12 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/cadastro" element={<Cadastro />} />
+            <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            {/* Compatibilidade com URLs antigas */}
+            <Route path="/auth" element={<Navigate to="/login" replace />} />
             <Route path="/dashboard" element={<Navigate to="/dashboard/perfil" replace />} />
             <Route path="/dashboard/perfil" element={protect(<Perfil />)} />
             <Route path="/dashboard/clientes" element={protect(<Clientes />)} />
@@ -39,7 +49,9 @@ const App = () => (
             <Route path="/dashboard/notas" element={protect(<NotasFiscais />)} />
             <Route path="/dashboard/calendario" element={protect(<Calendario />)} />
             <Route path="/dashboard/servicos" element={protect(<Servicos />)} />
+            <Route path="/dashboard/assinatura" element={protect(<Assinatura />)} />
             <Route path="/dashboard/meu-espaco" element={protect(<MeuEspaco />)} />
+            <Route path="/dashboard/admin" element={protect(<Admin />)} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

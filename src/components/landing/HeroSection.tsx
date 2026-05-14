@@ -66,14 +66,14 @@ const HeroSection = () => {
 
           <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: "0.4s" }}>
             <Button size="xl" variant="hero" asChild>
-              <Link to="/auth?tab=signup">
+              <Link to="/cadastro">
                 Criar Conta Grátis
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Link>
             </Button>
             <Button size="xl" variant="hero-outline" asChild>
-              <Link to="/auth?tab=signin">
-                Já tenho conta - Entrar
+              <Link to="/login">
+                Entrar
               </Link>
             </Button>
           </div>
