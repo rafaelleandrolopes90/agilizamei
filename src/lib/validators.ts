@@ -78,3 +78,29 @@ export async function buscarCEP(cep: string) {
 }
 
 export const ESTADOS_BR = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
+
+export interface CNPJData {
+  cnpj: string;
+  razao_social: string;
+  nome_fantasia: string;
+  cnae_fiscal_descricao: string;
+  data_inicio_atividade: string; // ISO YYYY-MM-DD
+  ddd_telefone_1: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  municipio: string;
+  uf: string;
+  cep: string;
+  email: string;
+}
+
+export async function buscarCNPJ(cnpj: string): Promise<CNPJData | null> {
+  const d = onlyDigits(cnpj);
+  if (d.length !== 14) return null;
+  try {
+    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${d}`);
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}

@@ -1,0 +1,129 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
+import { Loader2, Search } from "lucide-react";
+import { maskCNPJ, validarCNPJ, buscarCNPJ, onlyDigits } from "@/lib/validators";
+
+const Cadastro = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [cnpj, setCnpj] = useState("");
+  const [cnpjData, setCnpjData] = useState<any>(null);
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    document.title = "Criar Conta | TOTAL MEI";
+    if (user) navigate("/dashboard", { replace: true });
+  }, [user, navigate]);
+
+  const consultarCNPJ = async () => {
+    if (!validarCNPJ(cnpj)) return toast.error("CNPJ inválido");
+    setSearching(true);
+    const data = await buscarCNPJ(cnpj);
+    setSearching(false);
+    if (!data) return toast.error("CNPJ não encontrado na Receita Federal");
+    setCnpjData(data);
+    setNome(data.razao_social || "");
+    toast.success(`CNPJ encontrado: ${data.razao_social}`);
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cnpjData) return toast.error("Consulte o CNPJ antes de continuar");
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/dashboard`,
+        data: {
+          nome_empresarial: nome,
+          cnpj: maskCNPJ(cnpj),
+          nome_fantasia: cnpjData.nome_fantasia || "",
+          atividade_principal: cnpjData.cnae_fiscal_descricao || "",
+          data_abertura: cnpjData.data_inicio_atividade || "",
+          telefone: cnpjData.ddd_telefone_1 || "",
+        },
+      },
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message.includes("already") ? "Este e-mail já está cadastrado." : error.message);
+    } else {
+      toast.success("Conta criada com sucesso!");
+      navigate("/dashboard");
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4 py-12">
+      <div className="w-full max-w-lg">
+        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
+          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
+            <span className="text-primary-foreground font-bold">TM</span>
+          </div>
+          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
+        </Link>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Criar nova conta</CardTitle>
+            <CardDescription>Informe seu CNPJ para começar</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSignUp} className="space-y-4">
+              <div>
+                <Label htmlFor="cnpj">CNPJ *</Label>
+                <div className="flex gap-2">
+                  <Input id="cnpj" value={cnpj} onChange={e => { setCnpj(maskCNPJ(e.target.value)); setCnpjData(null); }} placeholder="00.000.000/0000-00" required />
+                  <Button type="button" variant="outline" onClick={consultarCNPJ} disabled={searching || onlyDigits(cnpj).length !== 14}>
+                    {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  </Button>
+                </div>
+                {cnpjData && (
+                  <div className="mt-3 p-3 rounded-lg bg-success/5 border border-success/30 text-xs space-y-1">
+                    <p><strong>Razão Social:</strong> {cnpjData.razao_social}</p>
+                    {cnpjData.nome_fantasia && <p><strong>Nome Fantasia:</strong> {cnpjData.nome_fantasia}</p>}
+                    {cnpjData.cnae_fiscal_descricao && <p><strong>Atividade:</strong> {cnpjData.cnae_fiscal_descricao}</p>}
+                    {cnpjData.data_inicio_atividade && <p><strong>Abertura:</strong> {new Date(cnpjData.data_inicio_atividade).toLocaleDateString("pt-BR")}</p>}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="nome">Nome empresarial *</Label>
+                <Input id="nome" value={nome} onChange={e => setNome(e.target.value)} required disabled={!cnpjData} />
+              </div>
+              <div>
+                <Label htmlFor="email">E-mail *</Label>
+                <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+              </div>
+              <div>
+                <Label htmlFor="password">Senha *</Label>
+                <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
+              </div>
+              <Button type="submit" variant="hero" className="w-full" disabled={loading || !cnpjData}>
+                {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Criar conta
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                Já tem conta? <Link to="/login" className="text-primary font-semibold hover:underline">Entrar</Link>
+              </p>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default Cadastro;
