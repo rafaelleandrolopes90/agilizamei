@@ -229,7 +229,7 @@ const Servicos = () => {
               <div><Label>CNPJ *</Label><Input value={form.cnpj || ""} disabled /></div>
               <div><Label>E-mail *</Label><Input value={form.email || ""} disabled /></div>
             </div>
-            <div><Label>Telefone para Contato *</Label><Input value={form.telefone || ""} onChange={e => setForm({ ...form, telefone: maskTelefone(e.target.value) })} required /></div>
+            <div><Label>E-mail para Contato *</Label><Input type="email" value={form.email || ""} onChange={e => setForm({ ...form, email: e.target.value })} required /></div>
 
             {renderCamposExtras()}
 

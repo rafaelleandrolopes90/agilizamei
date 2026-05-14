@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Loader2, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -76,6 +77,12 @@ const Calendario = () => {
     setForm({ tipo: "Outro", recorrencia: "Não repetir", cor: "Azul" }); load();
   };
 
+  const removerLembrete = async (id: string) => {
+    const { error } = await supabase.from("lembretes").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Lembrete excluído"); load();
+  };
+
   const proximos = todos
     .filter(e => new Date(e.data) >= new Date(new Date().toISOString().slice(0, 10)))
     .sort((a, b) => a.data.localeCompare(b.data))
@@ -112,6 +119,7 @@ const Calendario = () => {
                 const evs = d ? eventosNoDia(d) : [];
                 const hoje = d && new Date().toDateString() === new Date(ano, mes, d).toDateString();
                 const ehDiaDAS = d === 20;
+                const ehDASN = d === 31 && mes === 4; // 31 de maio
                 return (
                   <div key={i} className={cn(
                     "aspect-square p-1 rounded-md border text-xs relative group",
@@ -122,15 +130,17 @@ const Calendario = () => {
                     {d && (<>
                       <div className={cn("font-semibold", hoje && "text-primary")}>{d}</div>
                       {ehDiaDAS && (
-                        <div
-                          className="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground text-[9px] font-bold leading-none"
-                          title="Vencimento da Guia DAS - Não perca o prazo!"
-                        >
+                        <div className="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-destructive text-destructive-foreground text-[9px] font-bold leading-none" title="Vencimento da Guia DAS">
                           DAS
                         </div>
                       )}
+                      {ehDASN && (
+                        <div className="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-warning text-warning-foreground text-[9px] font-bold leading-none" title="Declaração Anual DASN-SIMEI">
+                          DASN
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-0.5 mt-1">
-                        {evs.filter(e => !e.titulo?.includes("DAS")).slice(0, 3).map((e, j) => <span key={j} className={cn("w-1.5 h-1.5 rounded-full", CORES[e.cor] || "bg-primary")} />)}
+                        {evs.filter(e => !e.titulo?.includes("DAS") && !e.titulo?.includes("DASN")).slice(0, 3).map((e, j) => <span key={j} className={cn("w-1.5 h-1.5 rounded-full", CORES[e.cor] || "bg-primary")} />)}
                       </div>
                     </>)}
                   </div>
@@ -153,7 +163,19 @@ const Calendario = () => {
                       <p className="font-medium text-sm truncate">{e.titulo}</p>
                       <p className="text-xs text-muted-foreground">{new Date(e.data + "T00:00:00").toLocaleDateString("pt-BR")}</p>
                     </div>
-                    {e.auto && <Badge variant="outline" className="text-xs">Auto</Badge>}
+                    {e.auto ? (
+                      <Badge variant="outline" className="text-xs">Auto</Badge>
+                    ) : (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive"><Trash2 className="w-4 h-4" /></Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader><AlertDialogTitle>Excluir lembrete?</AlertDialogTitle><AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
+                          <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => removerLembrete(e.id)}>Excluir</AlertDialogAction></AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
                   </div>
                 ))}
               </div>
