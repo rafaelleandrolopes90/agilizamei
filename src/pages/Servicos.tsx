@@ -69,7 +69,16 @@ const Servicos = () => {
     e.preventDefault();
     if (!user || !open) return;
     setSaving(true);
-    const { nome_completo, cpf, cnpj, email, telefone, ...extras } = form;
+    const { nome_completo, cpf, cnpj, email, telefone, login_govbr, senha_govbr, titulo_eleitor, ultimo_recibo_irpf, data_nascimento, ...extras } = form;
+
+    // Separar credenciais sensíveis (vão criptografadas) dos dados extras públicos
+    const credenciais: Record<string, string> = {};
+    if (login_govbr) credenciais.login_govbr = login_govbr;
+    if (senha_govbr) credenciais.senha_govbr = senha_govbr;
+    if (titulo_eleitor) credenciais.titulo_eleitor = titulo_eleitor;
+    if (ultimo_recibo_irpf) credenciais.ultimo_recibo_irpf = ultimo_recibo_irpf;
+    if (data_nascimento) credenciais.data_nascimento = data_nascimento;
+
     const payload: any = {
       user_id: user.id,
       servico_id: open.id,
@@ -82,9 +91,30 @@ const Servicos = () => {
       dados_extras: { cpf, ...extras },
       mensagem: extras.o_que_deseja_alterar || extras.observacoes || null,
     };
-    const { error } = await supabase.from("solicitacoes_servicos").insert(payload);
+    const { data: inserted, error } = await supabase
+      .from("solicitacoes_servicos")
+      .insert(payload)
+      .select("id")
+      .single();
+
+    if (error) {
+      setSaving(false);
+      return toast.error(error.message);
+    }
+
+    // Gravar credenciais cifradas
+    if (Object.keys(credenciais).length > 0 && inserted?.id) {
+      const { error: encErr } = await supabase.rpc("salvar_credenciais_govbr", {
+        _solicitacao_id: inserted.id,
+        _payload: credenciais,
+      });
+      if (encErr) {
+        setSaving(false);
+        return toast.error("Erro ao salvar credenciais: " + encErr.message);
+      }
+    }
+
     setSaving(false);
-    if (error) return toast.error(error.message);
     toast.success("Solicitação enviada! Entraremos em contato em breve.");
     setOpen(null); setForm({});
     const { data } = await supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false });
