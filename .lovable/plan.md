@@ -1,74 +1,54 @@
-Vou implementar tudo em blocos. Algumas etapas precisam de ações suas (plano Pro para Stripe e configuração de domínio de e-mail) — sinalizo abaixo.
 
-## 1. Autenticação (separar Criar / Entrar)
-- `/auth` (rota antiga) → redireciona para `/login`.
-- Nova página `/cadastro`: somente formulário de criação. Campos: **CNPJ** (com máscara), Nome empresarial, E-mail, Senha. Ao digitar CNPJ válido, busca dados na **BrasilAPI** (`https://brasilapi.com.br/api/cnpj/v1/{cnpj}`) e preenche automaticamente: razão social, nome fantasia, atividade principal, data de abertura, telefone, endereço. Esses dados são gravados na tabela `profiles` no signup.
-- Nova página `/login`: somente formulário de entrada + link "Esqueci minha senha".
-- Nova página `/esqueci-senha`: pede e-mail e dispara `resetPasswordForEmail`.
-- Nova página `/redefinir-senha`: usuário define nova senha (rota pública).
-- Botões da landing/Navbar:
-  - "Criar Conta" → `/cadastro`
-  - "Já tenho conta - Entrar" → renomeado para apenas **"Entrar"** → `/login`
+# Plano: Admin funcional, notificações por e-mail e GOV.BR seguro
 
-## 2. E-mail customizado de recuperação (marca TOTAL MEI)
-Requer um domínio de envio. Vou abrir o assistente de configuração de domínio para você cadastrar (ex: `notify.seudominio.com.br`). Depois disso eu gero os templates customizados (signup, recuperação, magic link) com a identidade TOTAL MEI e faço o deploy.
+## 1. Credenciais GOV.BR (segurança sem perder utilidade)
+- Manter coleta de login/senha GOV.BR no formulário de serviços (necessário para execução).
+- Criar coluna `credenciais_govbr` (tipo `bytea`) na tabela `solicitacoes_servicos`, criptografada via `pgcrypto` (`pgp_sym_encrypt`) com chave em `vault`.
+- Remover gravação de `login_govbr`/`senha_govbr` dentro de `dados_extras` (JSONB legível). Limpar dados existentes.
+- Funções `SECURITY DEFINER`:
+  - `salvar_credenciais_govbr(solicitacao_id, login, senha)` — usada no insert.
+  - `obter_credenciais_govbr(solicitacao_id)` — restrita a admin via `has_role`.
+- UI: aviso "credenciais criptografadas, usadas apenas pelo administrador para executar o serviço".
 
-## 3. Perfil "Meu MEI"
-- Puxa CNPJ do cadastro automaticamente.
-- Campos vindos do CNPJ ficam **somente leitura** (razão social, nome fantasia, CNPJ, atividade, data abertura, endereço).
-- Editáveis permanecem: telefone, e-mail, inscrição estadual/municipal.
-- **Remove** o card de Limite Anual desta página → movido para **Financeiro**.
+## 2. Painel Administrador funcional (`src/pages/Admin.tsx`)
+- Tabela de todas as solicitações com filtros: status, serviço, período, busca (nome/CNPJ/e-mail).
+- Modal "Detalhes da solicitação":
+  - Dados do cliente (nome, CNPJ, e-mail, telefone).
+  - Dados extras do formulário.
+  - Botão "Revelar credenciais GOV.BR" (chama `obter_credenciais_govbr`, mostra uma vez, com botão copiar).
+  - Histórico de status.
+  - Campo "observações internas" (admin) + "mensagem ao cliente" (vai no e-mail).
+  - Dropdown de status: Pendente → Em análise → Em execução → Concluído / Cancelado.
+- Edge function `admin-update-solicitacao` valida `has_role(uid, 'admin')`, grava status e dispara e-mail quando = `Concluído`.
+- Migração: adicionar colunas `observacoes_admin` (text) e `mensagem_cliente` (text) em `solicitacoes_servicos`.
 
-## 4. Financeiro
-- Adiciona o card de Progresso do Limite Anual (R$ 81.000) no topo, baseado em receitas de NF emitidas.
+## 3. Visão do cliente (`MeuEspaco.tsx` → "Serviços contratados")
+- Listar solicitações do usuário com badge colorido por status (amarelo/azul/verde/cinza/vermelho).
+- Mostrar mensagem do admin quando status = Concluído.
+- Realtime via `supabase.channel` para atualização instantânea.
 
-## 5. Notas Fiscais
-- Reorganiza as sub-abas para:
-  - **Nota Fiscal** (lista geral / histórico)
-  - **NFS-e**
-  - **NF-e**
-- Remove NFC-e do conjunto principal (estava nas sub-abas atuais).
+## 4. E-mail automático de conclusão (marca TOTAL MEI)
+- **Pré-requisito**: configurar domínio de e-mail (Lovable Emails). Dialog `<presentation-open-email-setup>` será exibido se não houver domínio. Sugestão: subdomínio `notify.totalmei.com.br` (ou domínio do usuário).
+- Após domínio: rodar `setup_email_infra` + `scaffold_transactional_email`.
+- Template React Email `servico-concluido.tsx`:
+  - Branding TOTAL MEI (teal `#0d9488`, navy `#0f172a`, Plus Jakarta Sans).
+  - Saudação personalizada com nome do cliente.
+  - Nome do serviço executado.
+  - Mensagem do administrador.
+  - Botão CTA "Acessar Meu Espaço".
+  - Rodapé com identidade TOTAL MEI.
+- Disparo automático dentro de `admin-update-solicitacao` ao marcar Concluído, com `idempotencyKey = concluido-{solicitacao_id}`.
+- Toast no admin: "Cliente notificado por e-mail".
 
-## 6. Calendário
-- Adiciona botão de **excluir** em cada lembrete (com confirmação).
-- Adiciona tag fixa **"DASN-SIMEI"** no dia **31/05** de todos os anos (junto ao DAS do dia 20).
+## 5. Ordem de execução
+1. Migração SQL (credenciais criptografadas + colunas admin + RPCs).
+2. Refatorar `Servicos.tsx` para usar `salvar_credenciais_govbr`.
+3. Setup do domínio de e-mail (pedirei ao usuário no início do build).
+4. `setup_email_infra` + `scaffold_transactional_email`.
+5. Template `servico-concluido.tsx`.
+6. Edge function `admin-update-solicitacao`.
+7. Refatorar `Admin.tsx` (tabela, filtros, modal, ações).
+8. Atualizar `MeuEspaco.tsx` com status realtime.
 
-## 7. Serviços
-- Substitui o campo "Telefone para contato" por "**E-mail para contato**" em todos os formulários de serviços.
-
-## 8. Nova aba "Assinatura"
-- Item dedicado no Sidebar (`/dashboard/assinatura`).
-- Mostra: plano atual do usuário, comparativo de planos (Free / Profissional R$ 49 / Premium), botão "Assinar" via **Stripe Checkout**.
-- **Requer plano Pro do Lovable + ativação do Stripe Payments**. Vou rodar o assistente quando você confirmar.
-- Tabela `subscriptions` (user_id, plano, status, stripe_customer_id, stripe_subscription_id, current_period_end) com RLS.
-- Edge functions: `create-checkout`, `customer-portal`, `check-subscription`.
-
-## 9. Reorganização "Meu Espaço"
-- Vira container com sub-abas:
-  - **Serviços contratados** (histórico de `solicitacoes_servicos` do usuário).
-  - **Preferências** (conta, notificações, segurança — **sem aba Aparência/Dark mode**).
-
-## 10. Sistema de papéis (Admin)
-- Migration: `app_role` enum (`admin`, `user`), tabela `user_roles` com RLS, função `has_role()` SECURITY DEFINER.
-- Atualizo as RLS das tabelas principais (`profiles`, `clientes`, `receitas`, `despesas`, `notas_fiscais`, `guias_das`, `lembretes`, `solicitacoes_servicos`, `subscriptions`) para permitir SELECT/UPDATE/DELETE quando `has_role(auth.uid(),'admin')`.
-- Nova rota `/admin` (protegida por papel admin):
-  - Lista de usuários com filtros (e-mail, plano, CNPJ).
-  - Para cada usuário: ver perfil, solicitações, assinatura, e dados financeiros consolidados.
-  - Sidebar mostra item "Admin" só para admins.
-- Crio o usuário admin: `admin@totalmei.com` / `admin123` e insiro na `user_roles`.
-
-## Detalhes técnicos
-- BrasilAPI é pública e não exige chave; chamada direta do client.
-- Validação CNPJ com algoritmo (já existe `src/lib/validators.ts`).
-- Token de recuperação via Supabase nativo; rota `/redefinir-senha` checa `type=recovery` na URL.
-- Stripe: chaves gerenciadas pelo Lovable (sem you precisar de API key), checkout em modo `subscription`.
-
-## Ordem de execução
-1. Migrations (roles + subscriptions + RLS atualizadas).
-2. Refatoração de auth (cadastro/login/esqueci/redefinir).
-3. Reorganização de páginas (Meu MEI, Financeiro, Notas, Calendário, Serviços, Meu Espaço).
-4. Painel Admin.
-5. **[Pausa]** Configurar domínio de e-mail → templates customizados.
-6. **[Pausa]** Ativar Stripe Payments → integração de Assinatura.
-
-Ao aprovar, começo pelos itens 1–4 (não precisam de ação sua) e depois te aviso para os passos 5 e 6.
+## Observação importante
+No início do build, vou perguntar qual domínio você quer usar para os e-mails (ex.: `totalmei.com.br`). Se você ainda não tem, posso preparar tudo e os e-mails começam a sair assim que o domínio for verificado.
