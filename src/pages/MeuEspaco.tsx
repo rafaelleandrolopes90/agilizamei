@@ -8,11 +8,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Loader2, Save, AlertTriangle } from "lucide-react";
+import { Loader2, Save, AlertTriangle, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/validators";
+
+const statusVariant = (s: string) => {
+  switch (s) {
+    case "Concluído": return "success";
+    case "Em execução": return "default";
+    case "Em análise": return "secondary";
+    case "Cancelado": return "destructive";
+    default: return "warning"; // Pendente
+  }
+};
 
 const MeuEspaco = () => {
   const { user } = useAuth();
@@ -23,8 +33,30 @@ const MeuEspaco = () => {
 
   useEffect(() => {
     document.title = "Meu Espaço | TOTAL MEI";
-    supabase.from("solicitacoes_servicos").select("*").order("created_at", { ascending: false }).then(({ data }) => setHist(data || []));
-  }, []);
+    if (!user) return;
+    const load = () =>
+      supabase
+        .from("solicitacoes_servicos")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .then(({ data }) => setHist(data || []));
+    load();
+
+    // Realtime: atualiza status quando o admin muda
+    const channel = supabase
+      .channel(`solic-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "solicitacoes_servicos", filter: `user_id=eq.${user.id}` },
+        () => load(),
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
 
   const trocarSenha = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,12 +71,6 @@ const MeuEspaco = () => {
 
   const excluirConta = async () => {
     toast.info("Para excluir sua conta, entre em contato com o suporte.");
-  };
-
-  const statusBadge = (s: string) => {
-    if (s === "Concluído") return "default";
-    if (s === "Em andamento") return "secondary";
-    return "outline";
   };
 
   return (
@@ -64,25 +90,38 @@ const MeuEspaco = () => {
           <Card>
             <CardHeader>
               <CardTitle>Histórico de serviços contratados</CardTitle>
-              <CardDescription>Todas as solicitações realizadas na aba Serviços</CardDescription>
+              <CardDescription>Acompanhe em tempo real o andamento das suas solicitações</CardDescription>
             </CardHeader>
             <CardContent>
-              {hist.length === 0 ? <p className="text-sm text-muted-foreground py-6 text-center">Nenhum serviço contratado ainda.</p> :
-                <div className="space-y-2">
+              {hist.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-6 text-center">Nenhum serviço contratado ainda.</p>
+              ) : (
+                <div className="space-y-3">
                   {hist.map(s => (
-                    <div key={s.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-                      <div>
-                        <p className="font-medium">{s.servico_nome}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(s.created_at).toLocaleString("pt-BR")}
-                          {s.valor ? ` • ${formatCurrency(Number(s.valor))}` : ""}
-                        </p>
+                    <div key={s.id} className="p-4 rounded-lg bg-muted/30 border">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium">{s.servico_nome}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(s.created_at).toLocaleString("pt-BR")}
+                            {s.valor ? ` • ${formatCurrency(Number(s.valor))}` : ""}
+                          </p>
+                        </div>
+                        <Badge variant={statusVariant(s.status) as any}>{s.status}</Badge>
                       </div>
-                      <Badge variant={statusBadge(s.status) as any}>{s.status}</Badge>
+                      {s.status === "Concluído" && s.mensagem_cliente && (
+                        <div className="mt-3 p-3 rounded-md bg-success/10 border border-success/30 flex gap-2 text-sm">
+                          <MessageSquare className="w-4 h-4 text-success shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-medium text-success mb-1">Mensagem da equipe</p>
+                            <p className="text-foreground whitespace-pre-wrap">{s.mensagem_cliente}</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
-              }
+              )}
             </CardContent>
           </Card>
         </TabsContent>
