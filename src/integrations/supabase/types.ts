@@ -358,12 +358,16 @@ export type Database = {
       solicitacoes_servicos: {
         Row: {
           cnpj: string | null
+          concluido_em: string | null
           created_at: string
+          credenciais_govbr: string | null
           dados_extras: Json | null
           email: string
           id: string
           mensagem: string | null
+          mensagem_cliente: string | null
           nome: string
+          observacoes_admin: string | null
           servico_id: string
           servico_nome: string
           status: string
@@ -373,12 +377,16 @@ export type Database = {
         }
         Insert: {
           cnpj?: string | null
+          concluido_em?: string | null
           created_at?: string
+          credenciais_govbr?: string | null
           dados_extras?: Json | null
           email: string
           id?: string
           mensagem?: string | null
+          mensagem_cliente?: string | null
           nome: string
+          observacoes_admin?: string | null
           servico_id: string
           servico_nome: string
           status?: string
@@ -388,12 +396,16 @@ export type Database = {
         }
         Update: {
           cnpj?: string | null
+          concluido_em?: string | null
           created_at?: string
+          credenciais_govbr?: string | null
           dados_extras?: Json | null
           email?: string
           id?: string
           mensagem?: string | null
+          mensagem_cliente?: string | null
           nome?: string
+          observacoes_admin?: string | null
           servico_id?: string
           servico_nome?: string
           status?: string
@@ -471,6 +483,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      obter_credenciais_govbr: {
+        Args: { _solicitacao_id: string }
+        Returns: Json
+      }
+      salvar_credenciais_govbr: {
+        Args: { _payload: Json; _solicitacao_id: string }
+        Returns: undefined
       }
     }
     Enums: {
