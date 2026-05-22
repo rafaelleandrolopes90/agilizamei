@@ -120,14 +120,15 @@ const NotasFiscais = () => {
                 </CardContent>
               </Card>
 
-              {"aviso" in t && t.aviso && (
+              {"aviso" in t && typeof (t as any).aviso === "string" && (
                 <Card className="border-warning/30 bg-warning/5">
                   <CardContent className="pt-6 flex gap-3 text-sm">
                     <AlertCircle className="w-5 h-5 text-warning shrink-0" />
-                    <p>{t.aviso}</p>
+                    <p>{(t as any).aviso as string}</p>
                   </CardContent>
                 </Card>
               )}
+
 
               <Card>
                 <CardHeader><CardTitle>Histórico de {t.nome}</CardTitle></CardHeader>
