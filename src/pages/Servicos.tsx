@@ -277,7 +277,7 @@ const Servicos = () => {
 const AvisoSeguranca = () => (
   <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 flex gap-2 text-xs">
     <Lock className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-    <p>🔒 Seus dados de acesso são utilizados exclusivamente para a realização do serviço e não ficam armazenados em nosso sistema.</p>
+    <p>🔒 Seus dados de acesso são <strong>criptografados</strong> e utilizados exclusivamente pelo administrador para a execução do serviço solicitado.</p>
   </div>
 );
 
