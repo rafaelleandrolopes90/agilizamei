@@ -20,7 +20,9 @@ import Perfil from "./pages/Perfil";
 import MeuEspaco from "./pages/MeuEspaco";
 import Assinatura from "./pages/Assinatura";
 import Admin from "./pages/Admin";
+import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
+
 
 const queryClient = new QueryClient();
 
