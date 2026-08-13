@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.2",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://biqlgdierplsszbiimsx.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "mei-completo",
+      "version": "0.1.0",
+      "title": "MEI Completo"
+    },
+    "tools": [
+      {
+        "name": "get_perfil_mei",
+        "title": "Obter perfil do MEI",
+        "description": "Retorna os dados cadastrais do MEI do usuário autenticado (CNPJ, nome empresarial, atividade, contato).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "resumo_financeiro",
+        "title": "Resumo financeiro do ano",
+        "description": "Resume receitas, despesas, saldo e o consumo do limite anual do MEI (R$ 81.000,00) para um ano.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "ano": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100,
+              "description": "Ano-calendário. Padrão: ano atual."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_receitas",
+        "title": "Listar receitas",
+        "description": "Lista as receitas (entradas financeiras) do usuário, com filtro opcional por período.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data_inicio": {
+              "type": "string",
+              "description": "Data inicial no formato YYYY-MM-DD."
+            },
+            "data_fim": {
+              "type": "string",
+              "description": "Data final no formato YYYY-MM-DD."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de registros (padrão 50)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "registrar_receita",
+        "title": "Registrar receita",
+        "description": "Registra uma nova receita (entrada) no financeiro do MEI autenticado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string",
+              "description": "Data da receita no formato YYYY-MM-DD."
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Descrição da receita."
+            },
+            "categoria": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Categoria da receita, ex: Serviços, Vendas."
+            },
+            "valor": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Valor em reais."
+            },
+            "cliente_nome": {
+              "type": "string",
+              "description": "Nome do cliente relacionado."
+            },
+            "forma_pagamento": {
+              "type": "string",
+              "description": "Forma de pagamento, ex: Pix, Dinheiro."
+            },
+            "observacoes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "descricao",
+            "categoria",
+            "valor"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_despesas",
+        "title": "Listar despesas",
+        "description": "Lista as despesas (saídas financeiras) do usuário, com filtro opcional por período.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data_inicio": {
+              "type": "string",
+              "description": "Data inicial no formato YYYY-MM-DD."
+            },
+            "data_fim": {
+              "type": "string",
+              "description": "Data final no formato YYYY-MM-DD."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de registros (padrão 50)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "registrar_despesa",
+        "title": "Registrar despesa",
+        "description": "Registra uma nova despesa (saída) no financeiro do MEI autenticado.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string",
+              "description": "Data da despesa no formato YYYY-MM-DD."
+            },
+            "descricao": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Descrição da despesa."
+            },
+            "categoria": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Categoria da despesa, ex: Materiais, Transporte."
+            },
+            "valor": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Valor em reais."
+            },
+            "fornecedor": {
+              "type": "string",
+              "description": "Nome do fornecedor."
+            },
+            "forma_pagamento": {
+              "type": "string",
+              "description": "Forma de pagamento."
+            },
+            "observacoes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "descricao",
+            "categoria",
+            "valor"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_clientes",
+        "title": "Listar clientes",
+        "description": "Lista os clientes cadastrados pelo MEI autenticado, com busca opcional por nome.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "busca": {
+              "type": "string",
+              "description": "Texto para filtrar pelo nome do cliente."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de registros (padrão 50)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_notas_fiscais",
+        "title": "Listar notas fiscais",
+        "description": "Lista as notas fiscais emitidas pelo MEI autenticado, com filtro opcional por período e tipo.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "data_inicio": {
+              "type": "string",
+              "description": "Data inicial de emissão (YYYY-MM-DD)."
+            },
+            "data_fim": {
+              "type": "string",
+              "description": "Data final de emissão (YYYY-MM-DD)."
+            },
+            "tipo_nf": {
+              "type": "string",
+              "description": "Tipo da nota: NFS-e, NF-e ou NFC-e."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de registros (padrão 50)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_guias_das",
+        "title": "Listar guias DAS",
+        "description": "Lista as guias DAS do MEI autenticado (competência, vencimento, valor e status de pagamento).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Filtrar por status, ex: Pendente ou Pago."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Máximo de registros (padrão 24)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_solicitacoes_servicos",
+        "title": "Listar solicitações de serviços",
+        "description": "Lista as solicitações de serviços contratados pelo usuário e o status de cada uma. Não retorna credenciais.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Filtrar por status, ex: pendente, em_execucao, concluido."
+            },
+            "limite": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Máximo de registros (padrão 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

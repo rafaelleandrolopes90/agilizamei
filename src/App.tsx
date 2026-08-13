@@ -20,7 +20,9 @@ import Perfil from "./pages/Perfil";
 import MeuEspaco from "./pages/MeuEspaco";
 import Assinatura from "./pages/Assinatura";
 import Admin from "./pages/Admin";
+import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
+
 
 const queryClient = new QueryClient();
 
@@ -39,9 +41,11 @@ const App = () => (
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             {/* Compatibilidade com URLs antigas */}
             <Route path="/auth" element={<Navigate to="/login" replace />} />
             <Route path="/dashboard" element={<Navigate to="/dashboard/perfil" replace />} />
+
             <Route path="/dashboard/perfil" element={protect(<Perfil />)} />
             <Route path="/dashboard/clientes" element={protect(<Clientes />)} />
             <Route path="/dashboard/financeiro" element={protect(<Financeiro />)} />
