@@ -73,7 +73,7 @@ const Login = () => {
                 Entrar
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                Não tem conta? <Link to="/cadastro" className="text-primary font-semibold hover:underline">Criar conta</Link>
+                Não tem conta? <Link to={next ? `/cadastro?next=${encodeURIComponent(next)}` : "/cadastro"} className="text-primary font-semibold hover:underline">Criar conta</Link>
               </p>
             </form>
           </CardContent>
