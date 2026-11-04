@@ -8,6 +8,7 @@ import { Loader2, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import NfseConfigCard from "@/components/nfse/NfseConfigCard";
 import { maskCNPJ, maskCpfCnpj, maskTelefone, formatCurrency } from "@/lib/validators";
 
 const LIMITE = 81000;
@@ -97,6 +98,12 @@ const Perfil = () => {
           </form>
         </CardContent>
       </Card>
+      {!loading && user && (
+        <NfseConfigCard key={String(form.nfse_habilitada)} perfil={form} onSaved={async () => {
+          const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+          if (data) setForm(data);
+        }} />
+      )}
     </DashboardLayout>
   );
 };
