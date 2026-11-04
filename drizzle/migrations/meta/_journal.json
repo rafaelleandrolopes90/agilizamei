@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793831309396,
+      "tag": "0000_nfse_focus",
+      "breakpoints": true
+    }
+  ]
+}

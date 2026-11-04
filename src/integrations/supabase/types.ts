@@ -205,44 +205,62 @@ export type Database = {
       }
       notas_fiscais: {
         Row: {
+          chave_acesso: string | null
           cnpj_cpf_tomador: string | null
+          codigo_servico: string | null
           created_at: string
           data_emissao: string
           descricao_servico: string
           id: string
+          mensagem_erro: string | null
           numero_nf: string
+          referencia_externa: string | null
           status: string
           tipo_nf: string
           tomador: string
           updated_at: string
+          url_pdf: string | null
+          url_xml: string | null
           user_id: string
           valor: number
         }
         Insert: {
+          chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
+          codigo_servico?: string | null
           created_at?: string
           data_emissao: string
           descricao_servico: string
           id?: string
+          mensagem_erro?: string | null
           numero_nf: string
+          referencia_externa?: string | null
           status?: string
           tipo_nf?: string
           tomador: string
           updated_at?: string
+          url_pdf?: string | null
+          url_xml?: string | null
           user_id: string
           valor: number
         }
         Update: {
+          chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
+          codigo_servico?: string | null
           created_at?: string
           data_emissao?: string
           descricao_servico?: string
           id?: string
+          mensagem_erro?: string | null
           numero_nf?: string
+          referencia_externa?: string | null
           status?: string
           tipo_nf?: string
           tomador?: string
           updated_at?: string
+          url_pdf?: string | null
+          url_xml?: string | null
           user_id?: string
           valor?: number
         }
@@ -252,6 +270,8 @@ export type Database = {
         Row: {
           atividade_principal: string | null
           cnpj: string | null
+          codigo_municipio_ibge: string | null
+          codigo_servico_padrao: string | null
           cpf: string | null
           created_at: string
           data_abertura: string | null
@@ -260,6 +280,7 @@ export type Database = {
           inscricao_estadual: string | null
           inscricao_municipal: string | null
           logo_url: string | null
+          nfse_habilitada: boolean
           nome_completo: string | null
           nome_empresarial: string | null
           nome_fantasia: string | null
@@ -269,6 +290,8 @@ export type Database = {
         Insert: {
           atividade_principal?: string | null
           cnpj?: string | null
+          codigo_municipio_ibge?: string | null
+          codigo_servico_padrao?: string | null
           cpf?: string | null
           created_at?: string
           data_abertura?: string | null
@@ -277,6 +300,7 @@ export type Database = {
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
+          nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
@@ -286,6 +310,8 @@ export type Database = {
         Update: {
           atividade_principal?: string | null
           cnpj?: string | null
+          codigo_municipio_ibge?: string | null
+          codigo_servico_padrao?: string | null
           cpf?: string | null
           created_at?: string
           data_abertura?: string | null
@@ -294,6 +320,7 @@ export type Database = {
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
+          nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
