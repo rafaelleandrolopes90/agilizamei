@@ -168,6 +168,39 @@ Notificações por e-mail e push
 
 A plataforma deve ser simples para MEIs iniciantes, mas robusta para MEIs mais experientes, transmitindo confiança, praticidade e organização.
 
+## Emissão de NFS-e pelo Portal Nacional (Sistema Nacional NFS-e)
+
+O app emite NFS-e **direto** nas APIs do Sistema Nacional NFS-e (Sefin Nacional / ADN), seguindo o
+*Manual dos Contribuintes – APIs do Emissor Público Nacional* e os esquemas XSD **v1.01**
+(gov.br/nfse › Documentação técnica). Não há integrador intermediário.
+
+Como funciona:
+
+1. Em **Perfil › Emissão de notas**, o MEI envia o certificado digital **A1 (e-CNPJ)**. A função
+   `nfse-cadastrar-empresa` valida o certificado (validade e CNPJ igual ao do perfil) e o guarda
+   cifrado (AES-256-GCM) na tabela `nfse_certificados`, que só as Edge Functions acessam.
+2. `nfse-emitir` monta a DPS (prestador MEI: `opSimpNac=2`, `regEspTrib=0`, sem retenção e sem
+   alíquota), assina o `infDPS` (XMLDSig enveloped, C14N) e envia para `POST /nfse` com TLS mútuo.
+   A resposta síncrona traz a chave de acesso e o XML da NFS-e, que ficam salvos na nota.
+3. `nfse-consultar` recupera a nota por `GET /dps/{id}` e `GET /nfse/{chave}` (útil após timeout) e
+   detecta cancelamento (evento 101101).
+4. `nfse-cancelar` registra o evento 101101 (`POST /nfse/{chave}/eventos`).
+5. `nfse-danfse` baixa o PDF do DANFSe no ADN (`GET /danfse/{chave}`).
+
+Código compartilhado em `supabase/functions/_shared/nfse/` (leiautes, assinatura, cliente mTLS).
+
+### Configuração (segredos das Edge Functions)
+
+| Segredo | Obrigatório | Valor |
+|---|---|---|
+| `NFSE_CERT_SECRET` | sim | Texto aleatório com 32+ caracteres, usado para cifrar os certificados. **Não troque depois**: os certificados já enviados deixariam de abrir. |
+| `NFSE_AMBIENTE` | não | `homologacao` (padrão: Produção Restrita, notas sem valor fiscal) ou `producao`. |
+| `NFSE_ASSINATURA_ALG` | não | `sha256` (padrão) ou `sha1`, caso o Portal rejeite a assinatura (E0714). |
+| `NFSE_SEFIN_URL` / `NFSE_ADN_URL` | não | Sobrescrevem as URLs base das APIs. |
+
+Os segredos antigos da Focus NFe (`FOCUS_NFE_TOKEN`, `FOCUS_NFE_AMBIENTE`, `FOCUS_NFE_WEBHOOK_SECRET`)
+não são mais usados e podem ser removidos.
+
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://agilizamei.lovable.app
