@@ -203,8 +203,45 @@ export type Database = {
         }
         Relationships: []
       }
+      nfse_certificados: {
+        Row: {
+          cnpj: string
+          conteudo_cifrado: string
+          created_at: string
+          serie_dps: string
+          titular: string | null
+          ultimo_numero_dps: number
+          updated_at: string
+          user_id: string
+          valido_ate: string
+        }
+        Insert: {
+          cnpj: string
+          conteudo_cifrado: string
+          created_at?: string
+          serie_dps?: string
+          titular?: string | null
+          ultimo_numero_dps?: number
+          updated_at?: string
+          user_id: string
+          valido_ate: string
+        }
+        Update: {
+          cnpj?: string
+          conteudo_cifrado?: string
+          created_at?: string
+          serie_dps?: string
+          titular?: string | null
+          ultimo_numero_dps?: number
+          updated_at?: string
+          user_id?: string
+          valido_ate?: string
+        }
+        Relationships: []
+      }
       notas_fiscais: {
         Row: {
+          ambiente: string | null
           chave_acesso: string | null
           cnpj_cpf_tomador: string | null
           codigo_servico: string | null
@@ -212,6 +249,7 @@ export type Database = {
           data_emissao: string
           descricao_servico: string
           id: string
+          id_dps: string | null
           mensagem_erro: string | null
           numero_nf: string
           referencia_externa: string | null
@@ -223,8 +261,10 @@ export type Database = {
           url_xml: string | null
           user_id: string
           valor: number
+          xml_nfse: string | null
         }
         Insert: {
+          ambiente?: string | null
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
@@ -232,6 +272,7 @@ export type Database = {
           data_emissao: string
           descricao_servico: string
           id?: string
+          id_dps?: string | null
           mensagem_erro?: string | null
           numero_nf: string
           referencia_externa?: string | null
@@ -243,8 +284,10 @@ export type Database = {
           url_xml?: string | null
           user_id: string
           valor: number
+          xml_nfse?: string | null
         }
         Update: {
+          ambiente?: string | null
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
@@ -252,6 +295,7 @@ export type Database = {
           data_emissao?: string
           descricao_servico?: string
           id?: string
+          id_dps?: string | null
           mensagem_erro?: string | null
           numero_nf?: string
           referencia_externa?: string | null
@@ -263,6 +307,7 @@ export type Database = {
           url_xml?: string | null
           user_id?: string
           valor?: number
+          xml_nfse?: string | null
         }
         Relationships: []
       }
@@ -280,6 +325,7 @@ export type Database = {
           inscricao_estadual: string | null
           inscricao_municipal: string | null
           logo_url: string | null
+          nfse_certificado_valido_ate: string | null
           nfse_habilitada: boolean
           nome_completo: string | null
           nome_empresarial: string | null
@@ -300,6 +346,7 @@ export type Database = {
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
+          nfse_certificado_valido_ate?: string | null
           nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
@@ -320,6 +367,7 @@ export type Database = {
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
+          nfse_certificado_valido_ate?: string | null
           nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
@@ -510,6 +558,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      nfse_reservar_numero_dps: {
+        Args: { _user_id: string }
+        Returns: {
+          numero: number
+          serie: string
+        }[]
       }
       obter_credenciais_govbr: {
         Args: { _solicitacao_id: string }
