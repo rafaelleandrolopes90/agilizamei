@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Plus, Loader2, FileText, AlertCircle } from "lucide-react";
+import { ExternalLink, Plus, Loader2, FileText, AlertCircle, Send } from "lucide-react";
+import { EmitirNfseDialog, NotaAcoes } from "@/components/nfse/NfseDialogs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -21,7 +22,8 @@ const TIPOS = [
     nome: "NFS-e",
     desc: "Nota Fiscal de Serviços Eletrônica — para prestadores de serviços.",
     portal: "https://www.nfse.gov.br/EmissorNacional/Login",
-    botao: "Emitir NFS-e (Portal Nacional)",
+    botao: "Abrir Emissor Web (gov.br)",
+    emissaoDireta: true,
   },
   {
     id: "NF-e",
@@ -39,6 +41,7 @@ const NotasFiscais = () => {
   const [list, setList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<TipoId | null>(null);
+  const [emitirOpen, setEmitirOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
 
@@ -68,7 +71,7 @@ const NotasFiscais = () => {
     <DashboardLayout>
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Nota Fiscal</h1>
-        <p className="text-muted-foreground">Emita NFS-e e NF-e e organize seu histórico</p>
+        <p className="text-muted-foreground">Emita NFS-e direto no Portal Nacional e organize seu histórico</p>
       </div>
 
       <Tabs defaultValue="historico">
@@ -85,12 +88,14 @@ const NotasFiscais = () => {
                 list.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma nota registrada</p> :
                 <div className="space-y-2">
                   {list.map(n => (
-                    <div key={n.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                    <div key={n.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-muted/30">
                       <div>
                         <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
                         <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
+                        {n.mensagem_erro && <p className="text-xs text-destructive mt-1">{n.mensagem_erro}</p>}
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 flex-wrap justify-end">
+                        <NotaAcoes nota={n} onChange={load} />
                         <Badge variant="outline">{n.tipo_nf || "NFS-e"}</Badge>
                         <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
                         <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
@@ -114,8 +119,11 @@ const NotasFiscais = () => {
                     <p className="text-sm text-muted-foreground">{t.desc}</p>
                   </div>
                   <div className="flex gap-2 flex-wrap">
+                    {"emissaoDireta" in t && (
+                      <Button variant="hero" onClick={() => setEmitirOpen(true)}><Send className="w-4 h-4 mr-2" />Emitir NFS-e pelo app</Button>
+                    )}
                     <Button variant="outline" onClick={() => setOpen(t.id)}><Plus className="w-4 h-4 mr-2" />Registrar {t.nome}</Button>
-                    <Button variant="hero" asChild><a href={t.portal} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />{t.botao}</a></Button>
+                    <Button variant={"emissaoDireta" in t ? "outline" : "hero"} asChild><a href={t.portal} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />{t.botao}</a></Button>
                   </div>
                 </CardContent>
               </Card>
@@ -137,12 +145,14 @@ const NotasFiscais = () => {
                     itens.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma {t.nome} registrada</p> :
                     <div className="space-y-2">
                       {itens.map(n => (
-                        <div key={n.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                        <div key={n.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-muted/30">
                           <div>
                             <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
                             <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
+                            {n.mensagem_erro && <p className="text-xs text-destructive mt-1">{n.mensagem_erro}</p>}
                           </div>
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3 flex-wrap justify-end">
+                            <NotaAcoes nota={n} onChange={load} />
                             <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
                             <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
                           </div>
@@ -186,6 +196,7 @@ const NotasFiscais = () => {
           </form>
         </DialogContent>
       </Dialog>
+      <EmitirNfseDialog open={emitirOpen} onOpenChange={setEmitirOpen} onDone={load} />
     </DashboardLayout>
   );
 };
