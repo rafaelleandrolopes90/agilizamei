@@ -208,9 +208,11 @@ export type Database = {
           chave_acesso: string | null
           cnpj_cpf_tomador: string | null
           codigo_servico: string | null
+          ambiente: string | null
           created_at: string
           data_emissao: string
           descricao_servico: string
+          id_dps: string | null
           id: string
           mensagem_erro: string | null
           numero_nf: string
@@ -223,14 +225,17 @@ export type Database = {
           url_xml: string | null
           user_id: string
           valor: number
+          xml_nfse: string | null
         }
         Insert: {
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
+          ambiente?: string | null
           created_at?: string
           data_emissao: string
           descricao_servico: string
+          id_dps?: string | null
           id?: string
           mensagem_erro?: string | null
           numero_nf: string
@@ -243,14 +248,17 @@ export type Database = {
           url_xml?: string | null
           user_id: string
           valor: number
+          xml_nfse?: string | null
         }
         Update: {
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
+          ambiente?: string | null
           created_at?: string
           data_emissao?: string
           descricao_servico?: string
+          id_dps?: string | null
           id?: string
           mensagem_erro?: string | null
           numero_nf?: string
@@ -263,6 +271,7 @@ export type Database = {
           url_xml?: string | null
           user_id?: string
           valor?: number
+          xml_nfse?: string | null
         }
         Relationships: []
       }
@@ -281,6 +290,7 @@ export type Database = {
           inscricao_municipal: string | null
           logo_url: string | null
           nfse_habilitada: boolean
+          nfse_certificado_valido_ate: string | null
           nome_completo: string | null
           nome_empresarial: string | null
           nome_fantasia: string | null
@@ -301,6 +311,7 @@ export type Database = {
           inscricao_municipal?: string | null
           logo_url?: string | null
           nfse_habilitada?: boolean
+          nfse_certificado_valido_ate?: string | null
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
@@ -321,6 +332,7 @@ export type Database = {
           inscricao_municipal?: string | null
           logo_url?: string | null
           nfse_habilitada?: boolean
+          nfse_certificado_valido_ate?: string | null
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null

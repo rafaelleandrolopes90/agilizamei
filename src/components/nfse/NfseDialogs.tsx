@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Download, FileCode, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { maskCpfCnpj, validarCNPJ, validarCPF, onlyDigits } from "@/lib/validators";
@@ -21,6 +23,18 @@ async function call(fn: string, body: unknown) {
   return data;
 }
 
+function baixar(blob: Blob, nome: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+const hojeLocal = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+
 export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (v: boolean) => void; onDone: () => void }) {
   const [form, setForm] = useState<any>({});
   const [saving, setSaving] = useState(false);
@@ -32,7 +46,7 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
       if (!data.user) return;
       const { data: p } = await supabase.from("profiles").select("nfse_habilitada, codigo_servico_padrao").eq("id", data.user.id).maybeSingle();
       setHabilitada(!!p?.nfse_habilitada);
-      setForm((f: any) => ({ codigo_servico: p?.codigo_servico_padrao || "", ...f }));
+      setForm((f: any) => ({ codigo_servico: p?.codigo_servico_padrao || "", data_competencia: hojeLocal(), ...f }));
     });
   }, [open]);
 
@@ -40,10 +54,17 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
     e.preventDefault();
     const d = onlyDigits(form.cnpj_cpf_tomador || "");
     if (d && !(d.length === 11 ? validarCPF(d) : validarCNPJ(d))) return toast.error("CPF/CNPJ do tomador inválido");
+    if (onlyDigits(form.codigo_servico || "").length !== 6) return toast.error("O código de tributação nacional tem 6 dígitos (ex.: 010701)");
     setSaving(true);
     try {
-      const { nota } = await call("nfse-emitir", { ...form, valor: parseFloat(String(form.valor).replace(",", ".")) });
-      toast[nota.status === "Erro" ? "error" : "success"](nota.status === "Erro" ? nota.mensagem_erro : "NFS-e enviada! Acompanhe o status no histórico.");
+      const { nota } = await call("nfse-emitir", {
+        ...form,
+        codigo_servico: onlyDigits(form.codigo_servico),
+        valor: parseFloat(String(form.valor).replace(",", ".")),
+      });
+      if (nota.status === "Emitida") toast.success(`NFS-e nº ${nota.numero_nf} emitida no Portal Nacional!`);
+      else if (nota.status === "Erro") toast.error(nota.mensagem_erro || "Nota rejeitada");
+      else toast.info(nota.mensagem_erro || "Nota enviada. Acompanhe o status no histórico.");
       setForm({}); onOpenChange(false); onDone();
     } catch (err) { toast.error((err as Error).message); } finally { setSaving(false); }
   };
@@ -51,20 +72,27 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>Emitir NFS-e</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Emitir NFS-e</DialogTitle>
+          <DialogDescription>A nota é gerada na hora no Portal Nacional da NFS-e.</DialogDescription>
+        </DialogHeader>
         {habilitada === false ? (
-          <p className="text-sm text-muted-foreground">Para emitir pelo app, habilite a emissão em <a href="/perfil" className="text-primary underline">Meu MEI › Emissão de notas</a> enviando seu certificado A1.</p>
+          <p className="text-sm text-muted-foreground">Para emitir pelo app, habilite a emissão em <Link to="/dashboard/perfil" className="text-primary underline">Meu MEI › Emissão de notas</Link> enviando seu certificado A1.</p>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <div><Label>Tomador *</Label><Input value={form.tomador || ""} onChange={e => setForm({ ...form, tomador: e.target.value })} required /></div>
+            <div><Label>Tomador (cliente) *</Label><Input value={form.tomador || ""} onChange={e => setForm({ ...form, tomador: e.target.value })} required maxLength={150} /></div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div><Label>CPF/CNPJ do tomador</Label><Input value={form.cnpj_cpf_tomador || ""} onChange={e => setForm({ ...form, cnpj_cpf_tomador: maskCpfCnpj(e.target.value) })} /></div>
               <div><Label>E-mail do tomador</Label><Input type="email" value={form.email_tomador || ""} onChange={e => setForm({ ...form, email_tomador: e.target.value })} /></div>
             </div>
-            <div><Label>Descrição do serviço *</Label><Textarea value={form.descricao_servico || ""} onChange={e => setForm({ ...form, descricao_servico: e.target.value })} required /></div>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>Código do serviço *</Label><Input value={form.codigo_servico || ""} onChange={e => setForm({ ...form, codigo_servico: e.target.value })} required /></div>
+            {!onlyDigits(form.cnpj_cpf_tomador || "") && (
+              <p className="text-xs text-muted-foreground">Sem CPF/CNPJ, a nota sai sem tomador identificado.</p>
+            )}
+            <div><Label>Descrição do serviço *</Label><Textarea value={form.descricao_servico || ""} onChange={e => setForm({ ...form, descricao_servico: e.target.value })} required maxLength={1000} /></div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div><Label>Cód. tributação *</Label><Input value={form.codigo_servico || ""} onChange={e => setForm({ ...form, codigo_servico: e.target.value })} placeholder="010701" required /></div>
               <div><Label>Valor (R$) *</Label><Input type="number" step="0.01" min="0.01" value={form.valor || ""} onChange={e => setForm({ ...form, valor: e.target.value })} required /></div>
+              <div><Label>Competência *</Label><Input type="date" max={hojeLocal()} value={form.data_competencia || ""} onChange={e => setForm({ ...form, data_competencia: e.target.value })} required /></div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
@@ -77,38 +105,67 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
   );
 }
 
+const MOTIVOS = [
+  { v: "1", l: "Erro na emissão" },
+  { v: "2", l: "Serviço não prestado" },
+  { v: "9", l: "Outros" },
+];
+
 export function NotaAcoes({ nota, onChange }: { nota: any; onChange: () => void }) {
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [motivo, setMotivo] = useState("");
-  if (!nota.referencia_externa) return null;
+  const [codigoMotivo, setCodigoMotivo] = useState("1");
+  if (!nota.id_dps) return null;
 
   const consultar = async () => {
     setBusy(true);
-    try { await call("nfse-consultar", { nota_id: nota.id }); onChange(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    try {
+      const { nota: n } = await call("nfse-consultar", { nota_id: nota.id });
+      toast[n.status === "Erro" ? "error" : "success"](n.status === "Erro" ? n.mensagem_erro : `Situação: ${n.status}`);
+      onChange();
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
   const cancelar = async () => {
     setBusy(true);
-    try { await call("nfse-cancelar", { nota_id: nota.id, justificativa: motivo }); toast.success("Cancelamento solicitado"); setCancelOpen(false); onChange(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    try {
+      await call("nfse-cancelar", { nota_id: nota.id, justificativa: motivo, codigo_motivo: Number(codigoMotivo) });
+      toast.success("NFS-e cancelada no Portal Nacional");
+      setCancelOpen(false); onChange();
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
+  const pdf = async () => {
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("nfse-danfse", { body: { nota_id: nota.id } });
+      if (error || !(data instanceof Blob)) {
+        let msg = "";
+        if (error && "context" in error) { try { msg = (await (error as any).context.json())?.error; } catch { /* ignore */ } }
+        throw new Error(msg || "DANFSe indisponível no momento.");
+      }
+      baixar(data, `NFSe-${nota.numero_nf}.pdf`);
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+  const xml = () => baixar(new Blob([nota.xml_nfse], { type: "application/xml" }), `NFSe-${nota.chave_acesso}.xml`);
 
   return (
     <div className="flex items-center gap-1">
-      {nota.url_pdf && <Button size="sm" variant="ghost" asChild><a href={nota.url_pdf} target="_blank" rel="noreferrer"><Download className="w-4 h-4 mr-1" />PDF</a></Button>}
-      {nota.url_xml && <Button size="sm" variant="ghost" asChild><a href={nota.url_xml} target="_blank" rel="noreferrer">XML</a></Button>}
-      {(nota.status === "Processando" || nota.status === "Erro") && (
-        <Button size="sm" variant="ghost" onClick={consultar} disabled={busy} aria-label="Atualizar status"><RefreshCw className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} /></Button>
-      )}
+      {nota.chave_acesso && <Button size="sm" variant="ghost" onClick={pdf} disabled={busy}><Download className="w-4 h-4 mr-1" />PDF</Button>}
+      {nota.xml_nfse && <Button size="sm" variant="ghost" onClick={xml}><FileCode className="w-4 h-4 mr-1" />XML</Button>}
+      <Button size="sm" variant="ghost" onClick={consultar} disabled={busy} aria-label="Atualizar status"><RefreshCw className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} /></Button>
       {nota.status === "Emitida" && (
         <Button size="sm" variant="ghost" onClick={() => setCancelOpen(true)} aria-label="Cancelar nota"><XCircle className="w-4 h-4 text-destructive" /></Button>
       )}
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Cancelar NFS-e {nota.numero_nf}</DialogTitle></DialogHeader>
-          <Label>Motivo do cancelamento (mín. 15 caracteres)</Label>
-          <Textarea value={motivo} onChange={e => setMotivo(e.target.value)} />
+          <Label>Motivo</Label>
+          <Select value={codigoMotivo} onValueChange={setCodigoMotivo}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>{MOTIVOS.map(m => <SelectItem key={m.v} value={m.v}>{m.l}</SelectItem>)}</SelectContent>
+          </Select>
+          <Label>Justificativa (mín. 15 caracteres)</Label>
+          <Textarea value={motivo} onChange={e => setMotivo(e.target.value)} maxLength={255} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setCancelOpen(false)}>Voltar</Button>
             <Button variant="destructive" onClick={cancelar} disabled={busy || motivo.trim().length < 15}>{busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Cancelar nota</Button>
