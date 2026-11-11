@@ -21,7 +21,7 @@ export default defineTool({
     const [receitasRes, despesasRes, nfRes] = await Promise.all([
       supabase.from("receitas").select("valor").gte("data", inicio).lte("data", fim),
       supabase.from("despesas").select("valor").gte("data", inicio).lte("data", fim),
-      supabase.from("notas_fiscais").select("valor").gte("data_emissao", inicio).lte("data_emissao", fim),
+      supabase.from("notas_fiscais").select("valor").gte("data_emissao", inicio).lte("data_emissao", fim).eq("status", "Emitida"),
     ]);
     const err = receitasRes.error || despesasRes.error || nfRes.error;
     if (err) return { content: [{ type: "text", text: err.message }], isError: true };
@@ -30,6 +30,8 @@ export default defineTool({
     const receitas = soma(receitasRes.data as { valor: number }[]);
     const despesas = soma(despesasRes.data as { valor: number }[]);
     const faturamentoNotas = soma(nfRes.data as { valor: number }[]);
+    // Mesma regra do app: notas emitidas já viram receita, então usa o maior valor para não contar duas vezes.
+    const faturamento = Math.max(receitas, faturamentoNotas);
     const resumo = {
       ano: year,
       total_receitas: receitas,
@@ -37,8 +39,9 @@ export default defineTool({
       saldo: receitas - despesas,
       faturamento_notas_fiscais: faturamentoNotas,
       limite_anual_mei: LIMITE_ANUAL_MEI,
-      percentual_limite_usado: Number(((faturamentoNotas / LIMITE_ANUAL_MEI) * 100).toFixed(2)),
-      disponivel_ate_o_limite: LIMITE_ANUAL_MEI - faturamentoNotas,
+      faturamento_considerado_no_limite: faturamento,
+      percentual_limite_usado: Number(((faturamento / LIMITE_ANUAL_MEI) * 100).toFixed(2)),
+      disponivel_ate_o_limite: Math.max(0, LIMITE_ANUAL_MEI - faturamento),
     };
     return { content: [{ type: "text", text: JSON.stringify(resumo) }], structuredContent: { resumo } };
   },

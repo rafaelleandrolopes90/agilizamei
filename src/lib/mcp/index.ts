@@ -13,11 +13,11 @@ import listarSolicitacoes from "./tools/listar-solicitacoes-servicos";
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
 export default defineMcp({
-  name: "mei-completo",
-  title: "MEI Completo",
+  name: "mei-hub",
+  title: "MEI HUB",
   version: "0.1.0",
   instructions:
-    "Ferramentas do TOTAL MEI (gestão de Microempreendedor Individual no Brasil). Permitem consultar o perfil do MEI, receitas, despesas, clientes, notas fiscais, guias DAS e solicitações de serviços, além de registrar novas receitas e despesas. Todos os dados são do usuário autenticado. Limite anual de faturamento do MEI: R$ 81.000,00.",
+    "Ferramentas do MEI HUB (gestão de Microempreendedor Individual no Brasil). Permitem consultar o perfil do MEI, receitas, despesas, clientes, notas fiscais, guias DAS e solicitações de serviços, além de registrar novas receitas e despesas. Todos os dados são do usuário autenticado. Limite anual de faturamento do MEI: R$ 81.000,00.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

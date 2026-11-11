@@ -27,11 +27,37 @@ const proxDiaUtil = (d: Date) => {
   return d;
 };
 
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Data local AAAA-MM-DD (toISOString usa UTC e pode virar o dia à noite). */
+const isoLocal = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** Datas em que um lembrete acontece dentro de [ini, fim], aplicando a opção "Repetir". */
+const ocorrencias = (l: { data: string; recorrencia?: string | null }, ini: string, fim: string): string[] => {
+  const rec = l.recorrencia || "Não repetir";
+  if (rec === "Não repetir") return l.data >= ini && l.data <= fim ? [l.data] : [];
+  const base = new Date(l.data + "T00:00:00");
+  const out: string[] = [];
+  for (let n = 0; n < 5000; n++) {
+    let d: Date;
+    if (rec === "Diariamente") d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + n);
+    else if (rec === "Semanalmente") d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 7 * n);
+    else if (rec === "Mensalmente") {
+      // Dia 31 em mês curto cai no último dia do mês.
+      const ultimo = new Date(base.getFullYear(), base.getMonth() + n + 1, 0).getDate();
+      d = new Date(base.getFullYear(), base.getMonth() + n, Math.min(base.getDate(), ultimo));
+    } else d = new Date(base.getFullYear() + n, base.getMonth(), base.getDate());
+    const iso = isoLocal(d);
+    if (iso > fim) break;
+    if (iso >= ini) out.push(iso);
+  }
+  return out;
+};
+
 const eventosAuto = (year: number) => {
   const lista: any[] = [];
   for (let m = 0; m < 12; m++) {
     const d = proxDiaUtil(new Date(year, m, 20));
-    lista.push({ id: `das-${year}-${m}`, titulo: "Vencimento DAS", data: d.toISOString().slice(0, 10), cor: "Vermelho", tipo: "Prazo Fiscal", auto: true });
+    lista.push({ id: `das-${year}-${m}`, titulo: "Vencimento DAS", data: isoLocal(d), cor: "Vermelho", tipo: "Prazo Fiscal", auto: true });
   }
   lista.push({ id: `dasn-${year}`, titulo: "Declaração Anual DASN-SIMEI", data: `${year}-05-31`, cor: "Laranja", tipo: "Prazo Fiscal", auto: true });
   return lista;
@@ -46,7 +72,7 @@ const Calendario = () => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ tipo: "Outro", recorrencia: "Não repetir", cor: "Azul" });
 
-  useEffect(() => { document.title = "Calendário | TOTAL MEI"; load(); }, []);
+  useEffect(() => { document.title = "Calendário | MEI HUB"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
@@ -54,7 +80,18 @@ const Calendario = () => {
     setList(data || []); setLoading(false);
   };
 
-  const todos = useMemo(() => [...list.map(l => ({ ...l, auto: false })), ...eventosAuto(cur.getFullYear())], [list, cur]);
+  // Expande os lembretes recorrentes no período exibido e nos próximos 60 dias.
+  const hojeIso = isoLocal(new Date());
+  const todos = useMemo(() => {
+    const ini = isoLocal(new Date(cur.getFullYear(), cur.getMonth(), 1));
+    const fimMes = isoLocal(new Date(cur.getFullYear(), cur.getMonth() + 1, 0));
+    const fimProx = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 60));
+    const inicio = ini < hojeIso ? ini : hojeIso;
+    const fim = fimMes > fimProx ? fimMes : fimProx;
+    const anos = new Set([cur.getFullYear(), new Date().getFullYear(), Number(fim.slice(0, 4))]);
+    const lembretes = list.flatMap(l => ocorrencias(l, inicio, fim).map(data => ({ ...l, data, auto: false, chave: `${l.id}-${data}` })));
+    return [...lembretes, ...[...anos].flatMap(eventosAuto).map(e => ({ ...e, chave: `${e.id}-${e.data}` }))];
+  }, [list, cur, hojeIso]);
 
   const ano = cur.getFullYear(), mes = cur.getMonth();
   const primDia = new Date(ano, mes, 1).getDay();
@@ -84,7 +121,7 @@ const Calendario = () => {
   };
 
   const proximos = todos
-    .filter(e => new Date(e.data) >= new Date(new Date().toISOString().slice(0, 10)))
+    .filter(e => e.data >= hojeIso)
     .sort((a, b) => a.data.localeCompare(b.data))
     .slice(0, 7);
 
@@ -157,7 +194,7 @@ const Calendario = () => {
               proximos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum evento próximo</p> :
               <div className="space-y-3">
                 {proximos.map(e => (
-                  <div key={e.id} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
+                  <div key={e.chave} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30">
                     <span className={cn("w-2 h-2 rounded-full mt-2 shrink-0", CORES[e.cor] || "bg-primary")} />
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm truncate">{e.titulo}</p>
@@ -171,7 +208,7 @@ const Calendario = () => {
                           <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive"><Trash2 className="w-4 h-4" /></Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
-                          <AlertDialogHeader><AlertDialogTitle>Excluir lembrete?</AlertDialogTitle><AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
+                          <AlertDialogHeader><AlertDialogTitle>Excluir lembrete?</AlertDialogTitle><AlertDialogDescription>{e.recorrencia && e.recorrencia !== "Não repetir" ? "Este lembrete se repete e será excluído em todas as datas. " : ""}Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
                           <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={() => removerLembrete(e.id)}>Excluir</AlertDialogAction></AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>

@@ -29,10 +29,12 @@ const MeuEspaco = () => {
   const [novaSenha, setNovaSenha] = useState("");
   const [savingSenha, setSavingSenha] = useState(false);
   const [hist, setHist] = useState<any[]>([]);
-  const [notif, setNotif] = useState(true);
+  // Preferência guardada neste aparelho (antes voltava a "ligado" a cada visita).
+  const [notif, setNotifState] = useState(() => { try { return localStorage.getItem("meihub:notificacoes") !== "0"; } catch { return true; } });
+  const setNotif = (v: boolean) => { setNotifState(v); try { localStorage.setItem("meihub:notificacoes", v ? "1" : "0"); } catch { /* sem armazenamento */ } };
 
   useEffect(() => {
-    document.title = "Meu Espaço | TOTAL MEI";
+    document.title = "Meu Espaço | MEI HUB";
     if (!user) return;
     const load = () =>
       supabase

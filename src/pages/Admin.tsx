@@ -59,21 +59,12 @@ const Admin = () => {
   };
 
   useEffect(() => {
-    document.title = "Admin | TOTAL MEI";
+    document.title = "Admin | MEI HUB";
     if (!isAdmin) return;
     loadAll();
   }, [isAdmin]);
 
-  if (loadingRole) return <DashboardLayout><Loader2 className="w-8 h-8 animate-spin mx-auto mt-12" /></DashboardLayout>;
-  if (!isAdmin) return <Navigate to="/dashboard" replace />;
-
-  const subOf = (uid: string) => subs.find(s => s.user_id === uid);
-
-  const filteredProfiles = profiles.filter(p => {
-    const q = searchUser.toLowerCase();
-    return !q || p.email?.toLowerCase().includes(q) || p.nome_empresarial?.toLowerCase().includes(q) || p.cnpj?.toLowerCase().includes(q);
-  });
-
+  // Hooks precisam vir antes de qualquer return (regra do React); antes ficava depois e quebrava a página.
   const filteredSolics = useMemo(() => {
     const q = searchSolic.toLowerCase();
     return solics.filter(s => {
@@ -88,7 +79,18 @@ const Admin = () => {
     });
   }, [solics, searchSolic, filterStatus]);
 
-  const totalReceita = solics.reduce((s, x) => s + Number(x.valor || 0), 0);
+  if (loadingRole) return <DashboardLayout><Loader2 className="w-8 h-8 animate-spin mx-auto mt-12" /></DashboardLayout>;
+  if (!isAdmin) return <Navigate to="/dashboard" replace />;
+
+  const subOf = (uid: string) => subs.find(s => s.user_id === uid);
+
+  const filteredProfiles = profiles.filter(p => {
+    const q = searchUser.toLowerCase();
+    return !q || p.email?.toLowerCase().includes(q) || p.nome_empresarial?.toLowerCase().includes(q) || p.cnpj?.toLowerCase().includes(q);
+  });
+
+
+  const totalReceita = solics.filter(x => x.status !== "Cancelado").reduce((s, x) => s + Number(x.valor || 0), 0);
 
   const openSolic = (s: any) => {
     setSelected(s);
@@ -146,7 +148,7 @@ const Admin = () => {
         <Shield className="w-8 h-8 text-primary" />
         <div>
           <h1 className="text-3xl font-bold">Painel Administrativo</h1>
-          <p className="text-muted-foreground">Gestão completa da plataforma TOTAL MEI</p>
+          <p className="text-muted-foreground">Gestão completa da plataforma MEI HUB</p>
         </div>
       </div>
 

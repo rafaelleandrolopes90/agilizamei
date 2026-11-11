@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/tools/get-perfil-mei.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.105.1";
@@ -75,7 +75,7 @@ var get_perfil_mei_default = defineTool({
 });
 
 // src/lib/mcp/tools/listar-receitas.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z } from "npm:zod@^3.25.76";
 var listar_receitas_default = defineTool2({
   name: "listar_receitas",
@@ -100,16 +100,17 @@ var listar_receitas_default = defineTool2({
 });
 
 // src/lib/mcp/tools/registrar-receita.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z2 } from "npm:zod@^3.25.76";
 var registrar_receita_default = defineTool3({
   name: "registrar_receita",
   title: "Registrar receita",
   description: "Registra uma nova receita (entrada) no financeiro do MEI autenticado.",
   inputSchema: {
-    data: z2.string().describe("Data da receita no formato YYYY-MM-DD."),
+    data: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data da receita no formato YYYY-MM-DD."),
     descricao: z2.string().trim().min(1).describe("Descri\xE7\xE3o da receita."),
-    categoria: z2.string().trim().min(1).describe("Categoria da receita, ex: Servi\xE7os, Vendas."),
+    categoria: z2.enum(["Presta\xE7\xE3o de Servi\xE7o", "Venda de Produto", "Venda de Produto Fabricado", "Comiss\xE3o", "Aluguel", "Outros"]).describe("Categoria (as mesmas da tela Financeiro; usadas no relat\xF3rio de receitas brutas)."),
+    com_nota_fiscal: z2.boolean().optional().describe("Se foi emitida nota fiscal para esta receita."),
     valor: z2.number().positive().describe("Valor em reais."),
     cliente_nome: z2.string().optional().describe("Nome do cliente relacionado."),
     forma_pagamento: z2.string().optional().describe("Forma de pagamento, ex: Pix, Dinheiro."),
@@ -126,7 +127,7 @@ var registrar_receita_default = defineTool3({
 });
 
 // src/lib/mcp/tools/listar-despesas.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z3 } from "npm:zod@^3.25.76";
 var listar_despesas_default = defineTool4({
   name: "listar_despesas",
@@ -151,16 +152,16 @@ var listar_despesas_default = defineTool4({
 });
 
 // src/lib/mcp/tools/registrar-despesa.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z4 } from "npm:zod@^3.25.76";
 var registrar_despesa_default = defineTool5({
   name: "registrar_despesa",
   title: "Registrar despesa",
   description: "Registra uma nova despesa (sa\xEDda) no financeiro do MEI autenticado.",
   inputSchema: {
-    data: z4.string().describe("Data da despesa no formato YYYY-MM-DD."),
+    data: z4.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data da despesa no formato YYYY-MM-DD."),
     descricao: z4.string().trim().min(1).describe("Descri\xE7\xE3o da despesa."),
-    categoria: z4.string().trim().min(1).describe("Categoria da despesa, ex: Materiais, Transporte."),
+    categoria: z4.enum(["Aluguel", "Material de Escrit\xF3rio", "Mercadorias para Revenda", "Transporte", "Alimenta\xE7\xE3o", "Equipamentos", "Software/Assinatura", "Marketing", "Impostos/Taxas", "Sal\xE1rios", "Energia/\xC1gua/Internet", "Outros"]).describe("Categoria (as mesmas da tela Financeiro)."),
     valor: z4.number().positive().describe("Valor em reais."),
     fornecedor: z4.string().optional().describe("Nome do fornecedor."),
     forma_pagamento: z4.string().optional().describe("Forma de pagamento."),
@@ -177,7 +178,7 @@ var registrar_despesa_default = defineTool5({
 });
 
 // src/lib/mcp/tools/resumo-financeiro.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z5 } from "npm:zod@^3.25.76";
 var LIMITE_ANUAL_MEI = 81e3;
 var resumo_financeiro_default = defineTool6({
@@ -197,7 +198,7 @@ var resumo_financeiro_default = defineTool6({
     const [receitasRes, despesasRes, nfRes] = await Promise.all([
       supabase.from("receitas").select("valor").gte("data", inicio).lte("data", fim),
       supabase.from("despesas").select("valor").gte("data", inicio).lte("data", fim),
-      supabase.from("notas_fiscais").select("valor").gte("data_emissao", inicio).lte("data_emissao", fim)
+      supabase.from("notas_fiscais").select("valor").gte("data_emissao", inicio).lte("data_emissao", fim).eq("status", "Emitida")
     ]);
     const err = receitasRes.error || despesasRes.error || nfRes.error;
     if (err) return { content: [{ type: "text", text: err.message }], isError: true };
@@ -205,6 +206,7 @@ var resumo_financeiro_default = defineTool6({
     const receitas = soma(receitasRes.data);
     const despesas = soma(despesasRes.data);
     const faturamentoNotas = soma(nfRes.data);
+    const faturamento = Math.max(receitas, faturamentoNotas);
     const resumo = {
       ano: year,
       total_receitas: receitas,
@@ -212,15 +214,16 @@ var resumo_financeiro_default = defineTool6({
       saldo: receitas - despesas,
       faturamento_notas_fiscais: faturamentoNotas,
       limite_anual_mei: LIMITE_ANUAL_MEI,
-      percentual_limite_usado: Number((faturamentoNotas / LIMITE_ANUAL_MEI * 100).toFixed(2)),
-      disponivel_ate_o_limite: LIMITE_ANUAL_MEI - faturamentoNotas
+      faturamento_considerado_no_limite: faturamento,
+      percentual_limite_usado: Number((faturamento / LIMITE_ANUAL_MEI * 100).toFixed(2)),
+      disponivel_ate_o_limite: Math.max(0, LIMITE_ANUAL_MEI - faturamento)
     };
     return { content: [{ type: "text", text: JSON.stringify(resumo) }], structuredContent: { resumo } };
   }
 });
 
 // src/lib/mcp/tools/listar-clientes.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z6 } from "npm:zod@^3.25.76";
 var listar_clientes_default = defineTool7({
   name: "listar_clientes",
@@ -243,7 +246,7 @@ var listar_clientes_default = defineTool7({
 });
 
 // src/lib/mcp/tools/listar-notas-fiscais.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z7 } from "npm:zod@^3.25.76";
 var listar_notas_fiscais_default = defineTool8({
   name: "listar_notas_fiscais",
@@ -270,7 +273,7 @@ var listar_notas_fiscais_default = defineTool8({
 });
 
 // src/lib/mcp/tools/listar-guias-das.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z8 } from "npm:zod@^3.25.76";
 var listar_guias_das_default = defineTool9({
   name: "listar_guias_das",
@@ -293,7 +296,7 @@ var listar_guias_das_default = defineTool9({
 });
 
 // src/lib/mcp/tools/listar-solicitacoes-servicos.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z9 } from "npm:zod@^3.25.76";
 var listar_solicitacoes_servicos_default = defineTool10({
   name: "listar_solicitacoes_servicos",
@@ -318,10 +321,10 @@ var listar_solicitacoes_servicos_default = defineTool10({
 // src/lib/mcp/index.ts
 var projectRef = "biqlgdierplsszbiimsx";
 var mcp_default = defineMcp({
-  name: "mei-completo",
-  title: "MEI Completo",
+  name: "mei-hub",
+  title: "MEI HUB",
   version: "0.1.0",
-  instructions: "Ferramentas do TOTAL MEI (gest\xE3o de Microempreendedor Individual no Brasil). Permitem consultar o perfil do MEI, receitas, despesas, clientes, notas fiscais, guias DAS e solicita\xE7\xF5es de servi\xE7os, al\xE9m de registrar novas receitas e despesas. Todos os dados s\xE3o do usu\xE1rio autenticado. Limite anual de faturamento do MEI: R$ 81.000,00.",
+  instructions: "Ferramentas do MEI HUB (gest\xE3o de Microempreendedor Individual no Brasil). Permitem consultar o perfil do MEI, receitas, despesas, clientes, notas fiscais, guias DAS e solicita\xE7\xF5es de servi\xE7os, al\xE9m de registrar novas receitas e despesas. Todos os dados s\xE3o do usu\xE1rio autenticado. Limite anual de faturamento do MEI: R$ 81.000,00.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -341,5 +344,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.2/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.3/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

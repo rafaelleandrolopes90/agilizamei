@@ -29,6 +29,13 @@
       "when": 1794090509396,
       "tag": "0003_nfe_sefaz",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794176909396,
+      "tag": "0004_seguranca_assinaturas",
+      "breakpoints": true
     }
   ]
 }

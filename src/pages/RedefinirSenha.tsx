@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import Logo from "@/components/Logo";
 
 const RedefinirSenha = () => {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ const RedefinirSenha = () => {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    document.title = "Redefinir senha | TOTAL MEI";
+    document.title = "Redefinir senha | MEI HUB";
     // Supabase processa o token recovery automaticamente via URL hash
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") setReady(true);
@@ -44,12 +45,7 @@ const RedefinirSenha = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">TM</span>
-          </div>
-          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
-        </Link>
+        <Link to="/" className="flex justify-center mb-8" aria-label="Página inicial"><Logo tamanho="lg" /></Link>
 
         <Card>
           <CardHeader>

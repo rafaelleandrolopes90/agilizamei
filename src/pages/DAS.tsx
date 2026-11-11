@@ -74,7 +74,7 @@ const DAS = () => {
   const [manualOpen, setManualOpen] = useState(false);
   const [manual, setManual] = useState<Omit<Partial<Guia>, "valor"> & { valor?: number | string }>({ status: "Pendente" });
 
-  useEffect(() => { document.title = "DAS | TOTAL MEI"; load(); }, []);
+  useEffect(() => { document.title = "DAS | MEI HUB"; load(); }, []);
 
   const load = async () => {
     setLoading(true);

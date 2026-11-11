@@ -11,7 +11,7 @@ import { CODIGO_UF } from "./webservices.ts";
 
 export const NS_NFE = "http://www.portalfiscal.inf.br/nfe";
 export const VERSAO_NFE = "4.00";
-export const VERSAO_APLICATIVO = "AgilizaMEI-1.0";
+export const VERSAO_APLICATIVO = "MEIHUB-1.0";
 /** Texto exigido pela SEFAZ no nome do destinatário em homologação (rejeição 598). */
 export const NOME_HOMOLOGACAO = "NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL";
 

@@ -56,7 +56,7 @@ const NotasFiscais = () => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: hojeISO() });
 
-  useEffect(() => { document.title = "Nota Fiscal | TOTAL MEI"; load(); }, []);
+  useEffect(() => { document.title = "Nota Fiscal | MEI HUB"; load(); }, []);
 
   const load = async () => {
     setLoading(true);

@@ -33,7 +33,7 @@ const Clientes = () => {
   const [form, setForm] = useState<any>(empty);
   const [editId, setEditId] = useState<string | null>(null);
 
-  useEffect(() => { document.title = "Clientes | TOTAL MEI"; load(); }, []);
+  useEffect(() => { document.title = "Clientes | MEI HUB"; load(); }, []);
 
   const load = async () => {
     setLoading(true);
@@ -50,7 +50,8 @@ const Clientes = () => {
     setForm((f: any) => ({ ...f, cep: m }));
     if (onlyDigits(m).length === 8) {
       const r = await buscarCEP(m);
-      if (r) setForm((f: any) => ({ ...f, ...r }));
+      // Copia só os campos de endereço (a busca também devolve o código IBGE, que não é coluna de clientes).
+      if (r) setForm((f: any) => ({ ...f, logradouro: r.logradouro, bairro: r.bairro, cidade: r.cidade, estado: r.estado }));
     }
   };
 
@@ -80,7 +81,8 @@ const Clientes = () => {
 
   const filtered = list.filter(c => {
     const s = search.toLowerCase();
-    return c.nome?.toLowerCase().includes(s) || c.cpf_cnpj?.includes(s) || c.cidade?.toLowerCase().includes(s);
+    const d = onlyDigits(search);
+    return c.nome?.toLowerCase().includes(s) || (d && onlyDigits(c.cpf_cnpj || "").includes(d)) || c.cidade?.toLowerCase().includes(s);
   });
 
   return (
@@ -162,42 +164,42 @@ const Clientes = () => {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <Label>{form.tipo_pessoa === "PJ" ? "Razão Social" : "Nome completo"} *</Label>
-                <Input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} required />
+                <Label htmlFor="cli-nome">{form.tipo_pessoa === "PJ" ? "Razão Social" : "Nome completo"} *</Label>
+                <Input id="cli-nome" value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} required />
               </div>
               <div>
-                <Label>{form.tipo_pessoa === "PJ" ? "CNPJ" : "CPF"} *</Label>
-                <Input value={form.cpf_cnpj} onChange={e => setForm({ ...form, cpf_cnpj: maskCpfCnpj(e.target.value) })} required />
+                <Label htmlFor="cli-cpf_cnpj">{form.tipo_pessoa === "PJ" ? "CNPJ" : "CPF"} *</Label>
+                <Input id="cli-cpf_cnpj" value={form.cpf_cnpj} onChange={e => setForm({ ...form, cpf_cnpj: maskCpfCnpj(e.target.value) })} required />
               </div>
             </div>
 
             {form.tipo_pessoa === "PJ" && (
               <div className="grid sm:grid-cols-2 gap-4">
-                <div><Label>Nome fantasia</Label><Input value={form.nome_fantasia || ""} onChange={e => setForm({ ...form, nome_fantasia: e.target.value })} /></div>
-                <div><Label>Responsável</Label><Input value={form.responsavel || ""} onChange={e => setForm({ ...form, responsavel: e.target.value })} /></div>
+                <div><Label htmlFor="cli-nome_fantasia">Nome fantasia</Label><Input id="cli-nome_fantasia" value={form.nome_fantasia || ""} onChange={e => setForm({ ...form, nome_fantasia: e.target.value })} /></div>
+                <div><Label htmlFor="cli-responsavel">Responsável</Label><Input id="cli-responsavel" value={form.responsavel || ""} onChange={e => setForm({ ...form, responsavel: e.target.value })} /></div>
               </div>
             )}
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>Inscrição Estadual</Label><Input value={form.inscricao_estadual || ""} onChange={e => setForm({ ...form, inscricao_estadual: e.target.value })} /></div>
-              <div><Label>Telefone</Label><Input value={form.telefone || ""} onChange={e => setForm({ ...form, telefone: maskTelefone(e.target.value) })} /></div>
+              <div><Label htmlFor="cli-inscricao_estadual">Inscrição Estadual</Label><Input id="cli-inscricao_estadual" value={form.inscricao_estadual || ""} onChange={e => setForm({ ...form, inscricao_estadual: e.target.value })} /></div>
+              <div><Label htmlFor="cli-telefone">Telefone</Label><Input id="cli-telefone" value={form.telefone || ""} onChange={e => setForm({ ...form, telefone: maskTelefone(e.target.value) })} /></div>
             </div>
 
-            <div><Label>E-mail</Label><Input type="email" value={form.email || ""} onChange={e => setForm({ ...form, email: e.target.value })} /></div>
+            <div><Label htmlFor="cli-email">E-mail</Label><Input id="cli-email" type="email" value={form.email || ""} onChange={e => setForm({ ...form, email: e.target.value })} /></div>
 
             <div className="grid sm:grid-cols-3 gap-4">
-              <div><Label>CEP</Label><Input value={form.cep || ""} onChange={e => handleCep(e.target.value)} placeholder="00000-000" /></div>
-              <div className="sm:col-span-2"><Label>Logradouro</Label><Input value={form.logradouro || ""} onChange={e => setForm({ ...form, logradouro: e.target.value })} /></div>
+              <div><Label htmlFor="cli-cep">CEP</Label><Input id="cli-cep" value={form.cep || ""} onChange={e => handleCep(e.target.value)} placeholder="00000-000" /></div>
+              <div className="sm:col-span-2"><Label htmlFor="cli-logradouro">Logradouro</Label><Input id="cli-logradouro" value={form.logradouro || ""} onChange={e => setForm({ ...form, logradouro: e.target.value })} /></div>
             </div>
 
             <div className="grid sm:grid-cols-3 gap-4">
-              <div><Label>Número</Label><Input value={form.numero || ""} onChange={e => setForm({ ...form, numero: e.target.value })} /></div>
-              <div><Label>Complemento</Label><Input value={form.complemento || ""} onChange={e => setForm({ ...form, complemento: e.target.value })} /></div>
-              <div><Label>Bairro</Label><Input value={form.bairro || ""} onChange={e => setForm({ ...form, bairro: e.target.value })} /></div>
+              <div><Label htmlFor="cli-numero">Número</Label><Input id="cli-numero" value={form.numero || ""} onChange={e => setForm({ ...form, numero: e.target.value })} /></div>
+              <div><Label htmlFor="cli-complemento">Complemento</Label><Input id="cli-complemento" value={form.complemento || ""} onChange={e => setForm({ ...form, complemento: e.target.value })} /></div>
+              <div><Label htmlFor="cli-bairro">Bairro</Label><Input id="cli-bairro" value={form.bairro || ""} onChange={e => setForm({ ...form, bairro: e.target.value })} /></div>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>Cidade</Label><Input value={form.cidade || ""} onChange={e => setForm({ ...form, cidade: e.target.value })} /></div>
+              <div><Label htmlFor="cli-cidade">Cidade</Label><Input id="cli-cidade" value={form.cidade || ""} onChange={e => setForm({ ...form, cidade: e.target.value })} /></div>
               <div>
                 <Label>UF</Label>
                 <Select value={form.estado || ""} onValueChange={v => setForm({ ...form, estado: v })}>
@@ -207,7 +209,7 @@ const Clientes = () => {
               </div>
             </div>
 
-            <div><Label>Observações</Label><Textarea value={form.observacoes || ""} onChange={e => setForm({ ...form, observacoes: e.target.value })} /></div>
+            <div><Label htmlFor="cli-observacoes">Observações</Label><Textarea id="cli-observacoes" value={form.observacoes || ""} onChange={e => setForm({ ...form, observacoes: e.target.value })} /></div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>

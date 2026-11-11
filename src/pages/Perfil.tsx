@@ -52,7 +52,7 @@ const Perfil = () => {
   }, [user]);
 
   useEffect(() => {
-    document.title = "Meu MEI | TOTAL MEI";
+    document.title = "Meu MEI | MEI HUB";
     if (!user) return;
     (async () => {
       const p = await carregarPerfil();
@@ -85,7 +85,7 @@ const Perfil = () => {
         <CardHeader>
           <CardTitle>República Federativa do Brasil — Cadastro Nacional da Pessoa Jurídica</CardTitle>
           <CardDescription>
-            Dados públicos da Receita Federal. Para alterar alguma informação, use o serviço "Alteração de Dados do CNPJ".
+            Dados públicos da Receita Federal. Para alterar alguma informação, use o serviço "Alteração de dados do CNPJ" (em Serviços).
             {atualizadoEm && <> Consultado em {atualizadoEm}.</>}
           </CardDescription>
         </CardHeader>

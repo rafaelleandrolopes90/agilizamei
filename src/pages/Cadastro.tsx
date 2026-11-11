@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { Loader2, Search } from "lucide-react";
 import { maskCNPJ, validarCNPJ, buscarCNPJ, onlyDigits } from "@/lib/validators";
+import Logo from "@/components/Logo";
 
 const Cadastro = () => {
   const navigate = useNavigate();
@@ -22,8 +23,8 @@ const Cadastro = () => {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    document.title = "Criar Conta | TOTAL MEI";
-    if (user) navigate("/dashboard", { replace: true });
+    document.title = "Criar Conta | MEI HUB";
+    if (user) navigate("/dashboard/perfil", { replace: true });
   }, [user, navigate]);
 
   const consultarCNPJ = async () => {
@@ -41,7 +42,7 @@ const Cadastro = () => {
     e.preventDefault();
     if (!cnpjData) return toast.error("Consulte o CNPJ antes de continuar");
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data: criado, error } = await supabase.auth.signUp({
       email, password,
       options: {
         emailRedirectTo: `${window.location.origin}/dashboard`,
@@ -59,20 +60,21 @@ const Cadastro = () => {
     if (error) {
       toast.error(error.message.includes("already") ? "Este e-mail já está cadastrado." : error.message);
     } else {
-      toast.success("Conta criada com sucesso!");
-      navigate("/dashboard");
+      // Se o projeto exige confirmação de e-mail, não há sessão ainda: avisar em vez de mandar para o painel.
+      if (criado.session) {
+        toast.success("Conta criada com sucesso!");
+        navigate("/dashboard/perfil");
+      } else {
+        toast.success("Conta criada! Enviamos um link de confirmação para o seu e-mail.", { duration: 10000 });
+        navigate("/login");
+      }
     }
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4 py-12">
       <div className="w-full max-w-lg">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">TM</span>
-          </div>
-          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
-        </Link>
+        <Link to="/" className="flex justify-center mb-8" aria-label="Página inicial"><Logo tamanho="lg" /></Link>
 
         <Card>
           <CardHeader>
@@ -94,7 +96,7 @@ const Cadastro = () => {
                     <p><strong>Razão Social:</strong> {cnpjData.razao_social}</p>
                     {cnpjData.nome_fantasia && <p><strong>Nome Fantasia:</strong> {cnpjData.nome_fantasia}</p>}
                     {cnpjData.cnae_fiscal_descricao && <p><strong>Atividade:</strong> {cnpjData.cnae_fiscal_descricao}</p>}
-                    {cnpjData.data_inicio_atividade && <p><strong>Abertura:</strong> {new Date(cnpjData.data_inicio_atividade).toLocaleDateString("pt-BR")}</p>}
+                    {cnpjData.data_inicio_atividade && <p><strong>Abertura:</strong> {new Date(cnpjData.data_inicio_atividade + "T00:00:00").toLocaleDateString("pt-BR")}</p>}
                   </div>
                 )}
               </div>

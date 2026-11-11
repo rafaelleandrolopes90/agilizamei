@@ -57,7 +57,7 @@ export function limparTexto(s: string, permitirQuebraDeLinha = false): string {
     .replace(/[“”„″]/g, '"')
     .replace(/[–—−]/g, "-")
     .replace(/…/g, "...")
-    .replace(/[  -​ ]/g, " ")
+    .replace(/[\u00A0\u2000-\u200B\u202F]/g, " ")
     .replace(/\r\n?/g, "\n")
     .replace(/\t/g, " ");
   t = permitirQuebraDeLinha ? t.replace(/[^\n\x20-\x7E\xA1-\xFF]/g, "") : t.replace(/\n+/g, " ").replace(/[^\x20-\x7E\xA1-\xFF]/g, "");
