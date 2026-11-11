@@ -128,66 +128,66 @@ export type Database = {
       guias_das: {
         Row: {
           competencia: string
+          composicao: Json | null
           created_at: string
+          data_limite_acolhimento: string | null
           data_pagamento: string | null
           data_vencimento: string
+          gerada_em: string | null
           id: string
+          numero_documento: string | null
+          observacao: string | null
+          origem: string
+          pdf_base64: string | null
           status: string
           updated_at: string
           user_id: string
           valor: number
-          numero_documento: string | null
-          pdf_base64: string | null
-          valor_principal: number | null
-          valor_multa: number | null
           valor_juros: number | null
-          data_limite_acolhimento: string | null
-          composicao: Json | null
-          observacao: string | null
-          origem: string
-          gerada_em: string | null
+          valor_multa: number | null
+          valor_principal: number | null
         }
         Insert: {
           competencia: string
+          composicao?: Json | null
           created_at?: string
+          data_limite_acolhimento?: string | null
           data_pagamento?: string | null
           data_vencimento: string
+          gerada_em?: string | null
           id?: string
+          numero_documento?: string | null
+          observacao?: string | null
+          origem?: string
+          pdf_base64?: string | null
           status?: string
           updated_at?: string
           user_id: string
           valor: number
-          numero_documento?: string | null
-          pdf_base64?: string | null
-          valor_principal?: number | null
-          valor_multa?: number | null
           valor_juros?: number | null
-          data_limite_acolhimento?: string | null
-          composicao?: Json | null
-          observacao?: string | null
-          origem?: string
-          gerada_em?: string | null
+          valor_multa?: number | null
+          valor_principal?: number | null
         }
         Update: {
           competencia?: string
+          composicao?: Json | null
           created_at?: string
+          data_limite_acolhimento?: string | null
           data_pagamento?: string | null
           data_vencimento?: string
+          gerada_em?: string | null
           id?: string
+          numero_documento?: string | null
+          observacao?: string | null
+          origem?: string
+          pdf_base64?: string | null
           status?: string
           updated_at?: string
           user_id?: string
           valor?: number
-          numero_documento?: string | null
-          pdf_base64?: string | null
-          valor_principal?: number | null
-          valor_multa?: number | null
           valor_juros?: number | null
-          data_limite_acolhimento?: string | null
-          composicao?: Json | null
-          observacao?: string | null
-          origem?: string
-          gerada_em?: string | null
+          valor_multa?: number | null
+          valor_principal?: number | null
         }
         Relationships: []
       }
@@ -233,17 +233,53 @@ export type Database = {
         }
         Relationships: []
       }
+      nfse_certificados: {
+        Row: {
+          cnpj: string
+          conteudo_cifrado: string
+          created_at: string
+          serie_dps: string
+          titular: string | null
+          ultimo_numero_dps: number
+          updated_at: string
+          user_id: string
+          valido_ate: string
+        }
+        Insert: {
+          cnpj: string
+          conteudo_cifrado: string
+          created_at?: string
+          serie_dps?: string
+          titular?: string | null
+          ultimo_numero_dps?: number
+          updated_at?: string
+          user_id: string
+          valido_ate: string
+        }
+        Update: {
+          cnpj?: string
+          conteudo_cifrado?: string
+          created_at?: string
+          serie_dps?: string
+          titular?: string | null
+          ultimo_numero_dps?: number
+          updated_at?: string
+          user_id?: string
+          valido_ate?: string
+        }
+        Relationships: []
+      }
       notas_fiscais: {
         Row: {
+          ambiente: string | null
           chave_acesso: string | null
           cnpj_cpf_tomador: string | null
           codigo_servico: string | null
-          ambiente: string | null
           created_at: string
           data_emissao: string
           descricao_servico: string
-          id_dps: string | null
           id: string
+          id_dps: string | null
           mensagem_erro: string | null
           numero_nf: string
           referencia_externa: string | null
@@ -258,15 +294,15 @@ export type Database = {
           xml_nfse: string | null
         }
         Insert: {
+          ambiente?: string | null
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
-          ambiente?: string | null
           created_at?: string
           data_emissao: string
           descricao_servico: string
-          id_dps?: string | null
           id?: string
+          id_dps?: string | null
           mensagem_erro?: string | null
           numero_nf: string
           referencia_externa?: string | null
@@ -281,15 +317,15 @@ export type Database = {
           xml_nfse?: string | null
         }
         Update: {
+          ambiente?: string | null
           chave_acesso?: string | null
           cnpj_cpf_tomador?: string | null
           codigo_servico?: string | null
-          ambiente?: string | null
           created_at?: string
           data_emissao?: string
           descricao_servico?: string
-          id_dps?: string | null
           id?: string
+          id_dps?: string | null
           mensagem_erro?: string | null
           numero_nf?: string
           referencia_externa?: string | null
@@ -358,21 +394,21 @@ export type Database = {
           codigo_servico_padrao: string | null
           cpf: string | null
           created_at: string
+          dados_cnpj: Json | null
+          dados_cnpj_atualizado_em: string | null
           data_abertura: string | null
           email: string | null
           id: string
           inscricao_estadual: string | null
           inscricao_municipal: string | null
           logo_url: string | null
-          nfse_habilitada: boolean
           nfse_certificado_valido_ate: string | null
+          nfse_habilitada: boolean
           nome_completo: string | null
           nome_empresarial: string | null
           nome_fantasia: string | null
           telefone: string | null
           updated_at: string
-          dados_cnpj: Json | null
-          dados_cnpj_atualizado_em: string | null
         }
         Insert: {
           atividade_principal?: string | null
@@ -381,21 +417,21 @@ export type Database = {
           codigo_servico_padrao?: string | null
           cpf?: string | null
           created_at?: string
+          dados_cnpj?: Json | null
+          dados_cnpj_atualizado_em?: string | null
           data_abertura?: string | null
           email?: string | null
           id: string
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
-          nfse_habilitada?: boolean
           nfse_certificado_valido_ate?: string | null
+          nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
           telefone?: string | null
           updated_at?: string
-          dados_cnpj?: Json | null
-          dados_cnpj_atualizado_em?: string | null
         }
         Update: {
           atividade_principal?: string | null
@@ -404,21 +440,21 @@ export type Database = {
           codigo_servico_padrao?: string | null
           cpf?: string | null
           created_at?: string
+          dados_cnpj?: Json | null
+          dados_cnpj_atualizado_em?: string | null
           data_abertura?: string | null
           email?: string | null
           id?: string
           inscricao_estadual?: string | null
           inscricao_municipal?: string | null
           logo_url?: string | null
-          nfse_habilitada?: boolean
           nfse_certificado_valido_ate?: string | null
+          nfse_habilitada?: boolean
           nome_completo?: string | null
           nome_empresarial?: string | null
           nome_fantasia?: string | null
           telefone?: string | null
           updated_at?: string
-          dados_cnpj?: Json | null
-          dados_cnpj_atualizado_em?: string | null
         }
         Relationships: []
       }
@@ -427,49 +463,49 @@ export type Database = {
           categoria: string
           cliente_id: string | null
           cliente_nome: string | null
+          com_nota_fiscal: boolean
           created_at: string
           data: string
           descricao: string
           forma_pagamento: string | null
           id: string
+          nota_fiscal_id: string | null
           observacoes: string | null
           updated_at: string
           user_id: string
           valor: number
-          com_nota_fiscal: boolean
-          nota_fiscal_id: string | null
         }
         Insert: {
           categoria: string
           cliente_id?: string | null
           cliente_nome?: string | null
+          com_nota_fiscal?: boolean
           created_at?: string
           data: string
           descricao: string
           forma_pagamento?: string | null
           id?: string
+          nota_fiscal_id?: string | null
           observacoes?: string | null
           updated_at?: string
           user_id: string
           valor: number
-          com_nota_fiscal?: boolean
-          nota_fiscal_id?: string | null
         }
         Update: {
           categoria?: string
           cliente_id?: string | null
           cliente_nome?: string | null
+          com_nota_fiscal?: boolean
           created_at?: string
           data?: string
           descricao?: string
           forma_pagamento?: string | null
           id?: string
+          nota_fiscal_id?: string | null
           observacoes?: string | null
           updated_at?: string
           user_id?: string
           valor?: number
-          com_nota_fiscal?: boolean
-          nota_fiscal_id?: string | null
         }
         Relationships: [
           {
@@ -477,6 +513,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receitas_nota_fiscal_id_fkey"
+            columns: ["nota_fiscal_id"]
+            isOneToOne: false
+            referencedRelation: "notas_fiscais"
             referencedColumns: ["id"]
           },
         ]
@@ -642,6 +685,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      nfse_reservar_numero_dps: {
+        Args: { _user_id: string }
+        Returns: {
+          numero: number
+          serie: string
+        }[]
       }
       obter_credenciais_govbr: {
         Args: { _solicitacao_id: string }
