@@ -238,6 +238,8 @@ export type Database = {
           cnpj: string
           conteudo_cifrado: string
           created_at: string
+          nfe_serie: number
+          nfe_ultimo_numero: number
           serie_dps: string
           titular: string | null
           ultimo_numero_dps: number
@@ -249,6 +251,8 @@ export type Database = {
           cnpj: string
           conteudo_cifrado: string
           created_at?: string
+          nfe_serie?: number
+          nfe_ultimo_numero?: number
           serie_dps?: string
           titular?: string | null
           ultimo_numero_dps?: number
@@ -260,6 +264,8 @@ export type Database = {
           cnpj?: string
           conteudo_cifrado?: string
           created_at?: string
+          nfe_serie?: number
+          nfe_ultimo_numero?: number
           serie_dps?: string
           titular?: string | null
           ultimo_numero_dps?: number
@@ -278,11 +284,15 @@ export type Database = {
           created_at: string
           data_emissao: string
           descricao_servico: string
+          destinatario: Json | null
           id: string
           id_dps: string | null
+          itens: Json | null
           mensagem_erro: string | null
           numero_nf: string
+          protocolo: string | null
           referencia_externa: string | null
+          serie: string | null
           status: string
           tipo_nf: string
           tomador: string
@@ -292,10 +302,6 @@ export type Database = {
           user_id: string
           valor: number
           xml_nfse: string | null
-          destinatario: Json | null
-          itens: Json | null
-          protocolo: string | null
-          serie: string | null
         }
         Insert: {
           ambiente?: string | null
@@ -305,11 +311,15 @@ export type Database = {
           created_at?: string
           data_emissao: string
           descricao_servico: string
+          destinatario?: Json | null
           id?: string
           id_dps?: string | null
+          itens?: Json | null
           mensagem_erro?: string | null
           numero_nf: string
+          protocolo?: string | null
           referencia_externa?: string | null
+          serie?: string | null
           status?: string
           tipo_nf?: string
           tomador: string
@@ -319,10 +329,6 @@ export type Database = {
           user_id: string
           valor: number
           xml_nfse?: string | null
-          destinatario?: Json | null
-          itens?: Json | null
-          protocolo?: string | null
-          serie?: string | null
         }
         Update: {
           ambiente?: string | null
@@ -332,11 +338,15 @@ export type Database = {
           created_at?: string
           data_emissao?: string
           descricao_servico?: string
+          destinatario?: Json | null
           id?: string
           id_dps?: string | null
+          itens?: Json | null
           mensagem_erro?: string | null
           numero_nf?: string
+          protocolo?: string | null
           referencia_externa?: string | null
+          serie?: string | null
           status?: string
           tipo_nf?: string
           tomador?: string
@@ -346,10 +356,6 @@ export type Database = {
           user_id?: string
           valor?: number
           xml_nfse?: string | null
-          destinatario?: Json | null
-          itens?: Json | null
-          protocolo?: string | null
-          serie?: string | null
         }
         Relationships: []
       }
@@ -697,6 +703,13 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      nfe_reservar_numero: {
+        Args: { _user_id: string }
+        Returns: {
+          numero: number
+          serie: number
+        }[]
       }
       nfse_reservar_numero_dps: {
         Args: { _user_id: string }
