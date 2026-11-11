@@ -3,7 +3,7 @@
 // - com chave: GET /nfse/{chave} e verifica se há evento de cancelamento (101101).
 import { z } from "npm:zod@3";
 import { campo, consultarDps, consultarEvento, consultarNfse, errosDaResposta, textoErros } from "../_shared/nfse/cliente.ts";
-import { adminClient, authUser, carregarCertificado, corsHeaders, dadosNfse, json } from "../_shared/nfse/comum.ts";
+import { adminClient, authUser, carregarCertificado, corsHeaders, dadosNfse, json, registrarReceitaDaNota, removerReceitaDaNota } from "../_shared/nfse/comum.ts";
 
 const Body = z.object({ nota_id: z.string().uuid() });
 
@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
 
     const { data, error } = await u.supabase.from("notas_fiscais").update(upd).eq("id", nota.id).select().single();
     if (error) return json({ error: error.message }, 500);
+    if (data.status === "Emitida") await registrarReceitaDaNota(u.supabase, data);
+    if (data.status === "Cancelada") await removerReceitaDaNota(u.supabase, data.id);
     return json({ nota: data });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);

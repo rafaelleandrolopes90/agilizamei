@@ -46,3 +46,36 @@ export async function dadosNfse(r: Resposta) {
     alertas: campo(r.data, "alertas"),
   };
 }
+
+/**
+ * Nota emitida vira receita no Financeiro (categoria "Prestação de Serviço", com nota fiscal),
+ * vinculada pela coluna nota_fiscal_id para não duplicar. Falhas aqui não impedem a emissão.
+ */
+// deno-lint-ignore no-explicit-any
+export async function registrarReceitaDaNota(supabase: SupabaseClient, nota: any): Promise<void> {
+  try {
+    const { data: existe } = await supabase.from("receitas").select("id").eq("nota_fiscal_id", nota.id).maybeSingle();
+    if (existe) return;
+    await supabase.from("receitas").insert({
+      user_id: nota.user_id,
+      data: nota.data_emissao,
+      descricao: `NFS-e ${nota.numero_nf} - ${nota.tomador}`.slice(0, 200),
+      categoria: "Prestação de Serviço",
+      valor: nota.valor,
+      cliente_nome: nota.tomador,
+      com_nota_fiscal: true,
+      nota_fiscal_id: nota.id,
+    });
+  } catch (e) {
+    console.error("Falha ao registrar receita da nota", e);
+  }
+}
+
+/** Nota cancelada: remove a receita criada automaticamente. */
+export async function removerReceitaDaNota(supabase: SupabaseClient, notaId: string): Promise<void> {
+  try {
+    await supabase.from("receitas").delete().eq("nota_fiscal_id", notaId);
+  } catch (e) {
+    console.error("Falha ao remover receita da nota", e);
+  }
+}

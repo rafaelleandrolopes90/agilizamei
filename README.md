@@ -201,6 +201,32 @@ Código compartilhado em `supabase/functions/_shared/nfse/` (leiautes, assinatur
 Os segredos antigos da Focus NFe (`FOCUS_NFE_TOKEN`, `FOCUS_NFE_AMBIENTE`, `FOCUS_NFE_WEBHOOK_SECRET`)
 não são mais usados e podem ser removidos.
 
+## DAS-MEI direto da Receita Federal (Integra Contador / SERPRO)
+
+A aba **DAS** gera a guia do MEI direto na Receita pelo PGMEI, usando a API oficial
+**Integra Contador** do SERPRO (`supabase/functions/das-mei`, cliente em `supabase/functions/_shared/serpro/`):
+
+- `PGMEI / GERARDASPDF21` (Emitir): PDF da guia, valor (principal, multa e juros), vencimento;
+- `PGMEI / DIVIDAATIVA24` (Consultar): períodos do MEI em dívida ativa.
+
+Os serviços do PGMEI **não exigem procuração eletrônica**: a empresa dona do app é o contratante
+e o MEI é o contribuinte (basta o CNPJ dele).
+
+**Sem as credenciais abaixo a integração roda em modo demonstração** (ambiente trial oficial do
+SERPRO, com dados simulados; as guias não são salvas). Para usar dados reais:
+
+1. Contrate o Integra Contador na loja do SERPRO (cobrança por consulta) com o e-CNPJ da empresa.
+2. Configure os segredos das Edge Functions:
+
+| Segredo | Valor |
+|---|---|
+| `SERPRO_CONSUMER_KEY` / `SERPRO_CONSUMER_SECRET` | Credenciais da Área do Cliente SERPRO |
+| `SERPRO_CERT_PFX_BASE64` | Certificado e-CNPJ A1 do contratante (.pfx em base64) |
+| `SERPRO_CERT_SENHA` | Senha do certificado |
+| `SERPRO_CONTRATANTE_CNPJ` | Opcional: CNPJ do contratante (padrão: o do certificado) |
+
+O cartão CNPJ da página "Meu MEI" vem da base pública da Receita via BrasilAPI.
+
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://agilizamei.lovable.app

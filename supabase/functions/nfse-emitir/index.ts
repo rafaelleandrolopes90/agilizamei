@@ -4,7 +4,7 @@
 import { z } from "npm:zod@3";
 import { assinarXml } from "../_shared/nfse/certificado.ts";
 import { ambiente, enviarDps, errosDaResposta, textoErros, tpAmb } from "../_shared/nfse/cliente.ts";
-import { adminClient, authUser, carregarCertificado, corsHeaders, dadosNfse, json } from "../_shared/nfse/comum.ts";
+import { adminClient, authUser, carregarCertificado, corsHeaders, dadosNfse, json, registrarReceitaDaNota } from "../_shared/nfse/comum.ts";
 import { montarDps } from "../_shared/nfse/leiautes.ts";
 import { dataBrasilia, dataHoraBrasilia, NS_NFSE } from "../_shared/nfse/xml.ts";
 
@@ -113,6 +113,7 @@ Deno.serve(async (req) => {
           xml_nfse: nfse.xml,
           mensagem_erro: null,
         });
+        await registrarReceitaDaNota(u.supabase, n);
         return json({ nota: n, alertas: nfse.alertas ?? null });
       }
 
