@@ -39,16 +39,33 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
   const [form, setForm] = useState<any>({});
   const [saving, setSaving] = useState(false);
   const [habilitada, setHabilitada] = useState<boolean | null>(null);
+  const [servicos, setServicos] = useState<{ id: string; nome: string; descricao: string | null; codigo_tributacao_nacional: string | null; valor: number | null }[]>([]);
 
   useEffect(() => {
     if (!open) return;
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      const { data: p } = await supabase.from("profiles").select("nfse_habilitada, codigo_servico_padrao").eq("id", data.user.id).maybeSingle();
+      const [{ data: p }, { data: sv }] = await Promise.all([
+        supabase.from("profiles").select("nfse_habilitada, codigo_servico_padrao").eq("id", data.user.id).maybeSingle(),
+        supabase.from("servicos_cadastrados").select("id, nome, descricao, codigo_tributacao_nacional, valor").order("nome"),
+      ]);
       setHabilitada(!!p?.nfse_habilitada);
+      setServicos(sv || []);
       setForm((f: any) => ({ codigo_servico: p?.codigo_servico_padrao || "", data_competencia: hojeLocal(), ...f }));
     });
   }, [open]);
+
+  const escolherServico = (id: string) => {
+    const s = servicos.find((x) => x.id === id);
+    if (!s) return;
+    setForm({
+      ...form,
+      servico_id: id,
+      descricao_servico: s.descricao || s.nome,
+      codigo_servico: s.codigo_tributacao_nacional || form.codigo_servico,
+      ...(s.valor != null ? { valor: String(s.valor) } : {}),
+    });
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,8 +74,9 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
     if (onlyDigits(form.codigo_servico || "").length !== 6) return toast.error("O código de tributação nacional tem 6 dígitos (ex.: 010701)");
     setSaving(true);
     try {
+      const { servico_id: _servicoId, ...dados } = form;
       const { nota } = await call("nfse-emitir", {
-        ...form,
+        ...dados,
         codigo_servico: onlyDigits(form.codigo_servico),
         valor: parseFloat(String(form.valor).replace(",", ".")),
       });
@@ -80,6 +98,17 @@ export function EmitirNfseDialog({ open, onOpenChange, onDone }: { open: boolean
           <p className="text-sm text-muted-foreground">Para emitir pelo app, habilite a emissão em <Link to="/dashboard/perfil" className="text-primary underline">Meu MEI › Emissão de notas</Link> enviando seu certificado A1.</p>
         ) : (
           <form onSubmit={submit} className="space-y-4">
+            {servicos.length > 0 ? (
+              <div>
+                <Label>Serviço cadastrado</Label>
+                <Select value={form.servico_id || ""} onValueChange={escolherServico}>
+                  <SelectTrigger><SelectValue placeholder="Escolha para preencher automaticamente" /></SelectTrigger>
+                  <SelectContent>{servicos.map((s) => <SelectItem key={s.id} value={s.id}>{s.nome}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Dica: cadastre seus serviços na aba <strong>Serviços</strong> para preencher a nota automaticamente.</p>
+            )}
             <div><Label>Tomador (cliente) *</Label><Input value={form.tomador || ""} onChange={e => setForm({ ...form, tomador: e.target.value })} required maxLength={150} /></div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div><Label>CPF/CNPJ do tomador</Label><Input value={form.cnpj_cpf_tomador || ""} onChange={e => setForm({ ...form, cnpj_cpf_tomador: maskCpfCnpj(e.target.value) })} /></div>

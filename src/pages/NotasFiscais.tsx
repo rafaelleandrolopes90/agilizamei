@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Plus, Loader2, FileText, AlertCircle, Send } from "lucide-react";
 import { EmitirNfseDialog, NotaAcoes } from "@/components/nfse/NfseDialogs";
+import Catalogo, { CONFIG_PRODUTOS, CONFIG_SERVICOS } from "@/components/notas/Catalogo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -36,6 +37,11 @@ const TIPOS = [
 
 type TipoId = typeof TIPOS[number]["id"];
 
+const hojeISO = () => {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+
 const NotasFiscais = () => {
   const { user } = useAuth();
   const [list, setList] = useState<any[]>([]);
@@ -43,7 +49,7 @@ const NotasFiscais = () => {
   const [open, setOpen] = useState<TipoId | null>(null);
   const [emitirOpen, setEmitirOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
+  const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: hojeISO() });
 
   useEffect(() => { document.title = "Nota Fiscal | TOTAL MEI"; load(); }, []);
 
@@ -63,7 +69,7 @@ const NotasFiscais = () => {
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Nota fiscal registrada"); setOpen(null);
-    setForm({ status: "Emitida", data_emissao: new Date().toISOString().slice(0, 10) });
+    setForm({ status: "Emitida", data_emissao: hojeISO() });
     load();
   };
 
@@ -71,42 +77,15 @@ const NotasFiscais = () => {
     <DashboardLayout>
       <div className="mb-6">
         <h1 className="text-3xl font-bold">Nota Fiscal</h1>
-        <p className="text-muted-foreground">Emita NFS-e direto no Portal Nacional e organize seu histórico</p>
+        <p className="text-muted-foreground">Emita NFS-e e NF-e e cadastre seus serviços e produtos</p>
       </div>
 
-      <Tabs defaultValue="historico">
-        <TabsList className="grid grid-cols-3 w-full max-w-md">
-          <TabsTrigger value="historico">Nota Fiscal</TabsTrigger>
+      <Tabs defaultValue="NFS-e">
+        <TabsList className="grid grid-cols-2 sm:grid-cols-4 w-full max-w-xl h-auto">
           {TIPOS.map(t => <TabsTrigger key={t.id} value={t.id}>{t.nome}</TabsTrigger>)}
+          <TabsTrigger value="servicos">Serviços</TabsTrigger>
+          <TabsTrigger value="produtos">Produtos</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="historico" className="mt-4">
-          <Card>
-            <CardHeader><CardTitle>Histórico geral de notas fiscais</CardTitle></CardHeader>
-            <CardContent>
-              {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> :
-                list.length === 0 ? <p className="text-center text-muted-foreground py-8 flex flex-col items-center gap-2"><FileText className="w-10 h-10 opacity-40" />Nenhuma nota registrada</p> :
-                <div className="space-y-2">
-                  {list.map(n => (
-                    <div key={n.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-muted/30">
-                      <div>
-                        <p className="font-medium">NF {n.numero_nf} • {n.tomador}</p>
-                        <p className="text-xs text-muted-foreground">{new Date(n.data_emissao + "T00:00:00").toLocaleDateString("pt-BR")} • {n.descricao_servico}</p>
-                        {n.mensagem_erro && <p className="text-xs text-destructive mt-1">{n.mensagem_erro}</p>}
-                      </div>
-                      <div className="flex items-center gap-3 flex-wrap justify-end">
-                        <NotaAcoes nota={n} onChange={load} />
-                        <Badge variant="outline">{n.tipo_nf || "NFS-e"}</Badge>
-                        <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
-                        <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              }
-            </CardContent>
-          </Card>
-        </TabsContent>
 
         {TIPOS.map(t => {
           const itens = list.filter(n => (n.tipo_nf || "NFS-e") === t.id);
@@ -165,6 +144,8 @@ const NotasFiscais = () => {
             </TabsContent>
           );
         })}
+        <TabsContent value="servicos" className="mt-4"><Catalogo config={CONFIG_SERVICOS} /></TabsContent>
+        <TabsContent value="produtos" className="mt-4"><Catalogo config={CONFIG_PRODUTOS} /></TabsContent>
       </Tabs>
 
       <Dialog open={open !== null} onOpenChange={v => !v && setOpen(null)}>

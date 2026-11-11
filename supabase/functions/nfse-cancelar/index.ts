@@ -3,7 +3,7 @@
 import { z } from "npm:zod@3";
 import { assinarXml } from "../_shared/nfse/certificado.ts";
 import { errosDaResposta, registrarEvento, textoErros, tpAmb } from "../_shared/nfse/cliente.ts";
-import { adminClient, authUser, carregarCertificado, corsHeaders, json } from "../_shared/nfse/comum.ts";
+import { adminClient, authUser, carregarCertificado, corsHeaders, json, removerReceitaDaNota } from "../_shared/nfse/comum.ts";
 import { montarPedidoCancelamento } from "../_shared/nfse/leiautes.ts";
 import { dataHoraBrasilia, NS_NFSE } from "../_shared/nfse/xml.ts";
 
@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
     const { data, error } = await u.supabase.from("notas_fiscais")
       .update({ status: "Cancelada", mensagem_erro: null }).eq("id", nota.id).select().single();
     if (error) return json({ error: error.message }, 500);
+    await removerReceitaDaNota(u.supabase, nota.id);
     return json({ nota: data });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);

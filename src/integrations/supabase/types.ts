@@ -136,6 +136,16 @@ export type Database = {
           updated_at: string
           user_id: string
           valor: number
+          numero_documento: string | null
+          pdf_base64: string | null
+          valor_principal: number | null
+          valor_multa: number | null
+          valor_juros: number | null
+          data_limite_acolhimento: string | null
+          composicao: Json | null
+          observacao: string | null
+          origem: string
+          gerada_em: string | null
         }
         Insert: {
           competencia: string
@@ -147,6 +157,16 @@ export type Database = {
           updated_at?: string
           user_id: string
           valor: number
+          numero_documento?: string | null
+          pdf_base64?: string | null
+          valor_principal?: number | null
+          valor_multa?: number | null
+          valor_juros?: number | null
+          data_limite_acolhimento?: string | null
+          composicao?: Json | null
+          observacao?: string | null
+          origem?: string
+          gerada_em?: string | null
         }
         Update: {
           competencia?: string
@@ -158,6 +178,16 @@ export type Database = {
           updated_at?: string
           user_id?: string
           valor?: number
+          numero_documento?: string | null
+          pdf_base64?: string | null
+          valor_principal?: number | null
+          valor_multa?: number | null
+          valor_juros?: number | null
+          data_limite_acolhimento?: string | null
+          composicao?: Json | null
+          observacao?: string | null
+          origem?: string
+          gerada_em?: string | null
         }
         Relationships: []
       }
@@ -275,6 +305,51 @@ export type Database = {
         }
         Relationships: []
       }
+      produtos: {
+        Row: {
+          cfop: string | null
+          codigo: string | null
+          created_at: string
+          descricao: string | null
+          gtin: string | null
+          id: string
+          ncm: string | null
+          nome: string
+          unidade: string | null
+          updated_at: string
+          user_id: string
+          valor: number | null
+        }
+        Insert: {
+          cfop?: string | null
+          codigo?: string | null
+          created_at?: string
+          descricao?: string | null
+          gtin?: string | null
+          id?: string
+          ncm?: string | null
+          nome: string
+          unidade?: string | null
+          updated_at?: string
+          user_id: string
+          valor?: number | null
+        }
+        Update: {
+          cfop?: string | null
+          codigo?: string | null
+          created_at?: string
+          descricao?: string | null
+          gtin?: string | null
+          id?: string
+          ncm?: string | null
+          nome?: string
+          unidade?: string | null
+          updated_at?: string
+          user_id?: string
+          valor?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           atividade_principal: string | null
@@ -296,6 +371,8 @@ export type Database = {
           nome_fantasia: string | null
           telefone: string | null
           updated_at: string
+          dados_cnpj: Json | null
+          dados_cnpj_atualizado_em: string | null
         }
         Insert: {
           atividade_principal?: string | null
@@ -317,6 +394,8 @@ export type Database = {
           nome_fantasia?: string | null
           telefone?: string | null
           updated_at?: string
+          dados_cnpj?: Json | null
+          dados_cnpj_atualizado_em?: string | null
         }
         Update: {
           atividade_principal?: string | null
@@ -338,6 +417,8 @@ export type Database = {
           nome_fantasia?: string | null
           telefone?: string | null
           updated_at?: string
+          dados_cnpj?: Json | null
+          dados_cnpj_atualizado_em?: string | null
         }
         Relationships: []
       }
@@ -355,6 +436,8 @@ export type Database = {
           updated_at: string
           user_id: string
           valor: number
+          com_nota_fiscal: boolean
+          nota_fiscal_id: string | null
         }
         Insert: {
           categoria: string
@@ -369,6 +452,8 @@ export type Database = {
           updated_at?: string
           user_id: string
           valor: number
+          com_nota_fiscal?: boolean
+          nota_fiscal_id?: string | null
         }
         Update: {
           categoria?: string
@@ -383,6 +468,8 @@ export type Database = {
           updated_at?: string
           user_id?: string
           valor?: number
+          com_nota_fiscal?: boolean
+          nota_fiscal_id?: string | null
         }
         Relationships: [
           {
@@ -393,6 +480,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      servicos_cadastrados: {
+        Row: {
+          codigo_tributacao_nacional: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          nome: string
+          updated_at: string
+          user_id: string
+          valor: number | null
+        }
+        Insert: {
+          codigo_tributacao_nacional?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome: string
+          updated_at?: string
+          user_id: string
+          valor?: number | null
+        }
+        Update: {
+          codigo_tributacao_nacional?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome?: string
+          updated_at?: string
+          user_id?: string
+          valor?: number | null
+        }
+        Relationships: []
       }
       solicitacoes_servicos: {
         Row: {
