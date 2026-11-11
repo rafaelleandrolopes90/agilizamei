@@ -292,6 +292,10 @@ export type Database = {
           user_id: string
           valor: number
           xml_nfse: string | null
+          destinatario: Json | null
+          itens: Json | null
+          protocolo: string | null
+          serie: string | null
         }
         Insert: {
           ambiente?: string | null
@@ -315,6 +319,10 @@ export type Database = {
           user_id: string
           valor: number
           xml_nfse?: string | null
+          destinatario?: Json | null
+          itens?: Json | null
+          protocolo?: string | null
+          serie?: string | null
         }
         Update: {
           ambiente?: string | null
@@ -338,6 +346,10 @@ export type Database = {
           user_id?: string
           valor?: number
           xml_nfse?: string | null
+          destinatario?: Json | null
+          itens?: Json | null
+          protocolo?: string | null
+          serie?: string | null
         }
         Relationships: []
       }

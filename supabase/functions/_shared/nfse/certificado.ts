@@ -105,9 +105,14 @@ export async function decifrarCertificado(s: string): Promise<CertificadoA1> {
 
 // ---------- Assinatura XMLDSig enveloped (C14N 1.0) ----------
 
-const ALG = (Deno.env.get("NFSE_ASSINATURA_ALG") || "sha256").toLowerCase() === "sha1"
-  ? { md: () => forge.md.sha1.create(), sig: "http://www.w3.org/2000/09/xmldsig#rsa-sha1", dig: "http://www.w3.org/2000/09/xmldsig#sha1" }
-  : { md: () => forge.md.sha256.create(), sig: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", dig: "http://www.w3.org/2001/04/xmlenc#sha256" };
+export type AlgoritmoAssinatura = "sha1" | "sha256";
+
+function algoritmo(alg?: AlgoritmoAssinatura) {
+  const a = alg ?? ((Deno.env.get("NFSE_ASSINATURA_ALG") || "sha256").toLowerCase() === "sha1" ? "sha1" : "sha256");
+  return a === "sha1"
+    ? { md: () => forge.md.sha1.create(), sig: "http://www.w3.org/2000/09/xmldsig#rsa-sha1", dig: "http://www.w3.org/2000/09/xmldsig#sha1" }
+    : { md: () => forge.md.sha256.create(), sig: "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256", dig: "http://www.w3.org/2001/04/xmlenc#sha256" };
+}
 
 const C14N = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
 const ENVELOPED = "http://www.w3.org/2000/09/xmldsig#enveloped-signature";
@@ -117,8 +122,12 @@ const ENVELOPED = "http://www.w3.org/2000/09/xmldsig#enveloped-signature";
  * O XML precisa ter sido gerado por `el()` (já canônico) e o elemento assinado deve
  * ser filho direto da raiz, que declara o namespace padrão `ns`.
  * A <Signature> é inserida como último filho da raiz, como pedem os XSDs.
+ * `alg`: NF-e/eventos da SEFAZ exigem RSA-SHA1 (MOC 7.0); a NFS-e usa SHA-256 por padrão.
  */
-export function assinarXml(xml: string, tagAssinada: string, id: string, ns: string, cert: CertificadoA1): string {
+export function assinarXml(
+  xml: string, tagAssinada: string, id: string, ns: string, cert: CertificadoA1, alg?: AlgoritmoAssinatura,
+): string {
+  const ALG = algoritmo(alg);
   const ini = xml.indexOf(`<${tagAssinada} `);
   const fimTag = `</${tagAssinada}>`;
   const fim = xml.indexOf(fimTag, ini);

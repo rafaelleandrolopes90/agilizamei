@@ -73,6 +73,7 @@ export async function buscarCEP(cep: string) {
       bairro: j.bairro || "",
       cidade: j.localidade || "",
       estado: j.uf || "",
+      ibge: j.ibge || "",
     };
   } catch { return null; }
 }

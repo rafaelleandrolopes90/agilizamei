@@ -48,7 +48,7 @@ export async function dadosNfse(r: Resposta) {
 }
 
 /**
- * Nota emitida vira receita no Financeiro (categoria "Prestação de Serviço", com nota fiscal),
+ * Nota emitida vira receita no Financeiro (NFS-e: "Prestação de Serviço"; NF-e: "Venda de Produto"),
  * vinculada pela coluna nota_fiscal_id para não duplicar. Falhas aqui não impedem a emissão.
  */
 // deno-lint-ignore no-explicit-any
@@ -59,8 +59,8 @@ export async function registrarReceitaDaNota(supabase: SupabaseClient, nota: any
     await supabase.from("receitas").insert({
       user_id: nota.user_id,
       data: nota.data_emissao,
-      descricao: `NFS-e ${nota.numero_nf} - ${nota.tomador}`.slice(0, 200),
-      categoria: "Prestação de Serviço",
+      descricao: `${nota.tipo_nf || "NFS-e"} ${nota.numero_nf} - ${nota.tomador}`.slice(0, 200),
+      categoria: nota.tipo_nf === "NF-e" ? "Venda de Produto" : "Prestação de Serviço",
       valor: nota.valor,
       cliente_nome: nota.tomador,
       com_nota_fiscal: true,

@@ -22,6 +22,13 @@
       "when": 1794004109396,
       "tag": "0002_cartao_das_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794090509396,
+      "tag": "0003_nfe_sefaz",
+      "breakpoints": true
     }
   ]
 }
