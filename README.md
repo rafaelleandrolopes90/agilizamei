@@ -227,6 +227,28 @@ SERPRO, com dados simulados; as guias não são salvas). Para usar dados reais:
 
 O cartão CNPJ da página "Meu MEI" vem da base pública da Receita via BrasilAPI.
 
+## NF-e (venda de produtos) direto nas SEFAZ de todos os estados
+
+A aba **Nota Fiscal › NF-e** emite NF-e modelo 55 direto no autorizador do estado do MEI, sem
+intermediário, seguindo o **MOC 7.0** (Visão Geral e Anexo I – Leiaute), os schemas **PL_010c** e a
+**NT 2026.005** (MEI não informa o grupo IBS/CBS). Código em `supabase/functions/_shared/nfe/` e nas
+funções `nfe-emitir`, `nfe-consultar`, `nfe-cancelar` e `nfe-status`.
+
+- **Autorizadores:** AM, BA, GO, MG, MS, MT, PE, PR, RS e SP (SEFAZ próprias); MA pela SVAN; demais UFs
+  pela SVRS. Endereços oficiais em `_shared/nfe/webservices.ts` (tabela publicada em
+  dfe-portal.svrs.rs.gov.br/Nfe/Servicos).
+- **Emitente MEI:** CRT 4, ICMS pelo grupo ICMSSN102 (CSOSN 102), PIS/COFINS CST 99 zerados.
+- **Transmissão:** SOAP 1.2 com TLS mútuo usando o mesmo certificado A1 da NFS-e; assinatura RSA-SHA1;
+  envio síncrono (`indSinc=1`). Os certificados raiz da ICP-Brasil (ITI) são confiados na conexão.
+- **Cancelamento:** evento 110111. **DANFE:** gerado no navegador a partir do XML autorizado
+  (`src/lib/danfe.ts`, leiaute do Anexo II, código de barras CODE-128C da chave).
+- O MEI precisa ter **Inscrição Estadual** (informada na aba NF-e) e produtos com **NCM** cadastrado.
+
+| Segredo | Valor |
+|---|---|
+| `NFE_AMBIENTE` | `homologacao` (padrão, sem valor fiscal) ou `producao` |
+| `NFE_RESP_TEC_CNPJ`, `NFE_RESP_TEC_CONTATO`, `NFE_RESP_TEC_EMAIL`, `NFE_RESP_TEC_FONE` | Responsável técnico pelo software (grupo `infRespTec`, exigido por várias SEFAZ) |
+
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://agilizamei.lovable.app

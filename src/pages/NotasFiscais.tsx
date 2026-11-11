@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Plus, Loader2, FileText, AlertCircle, Send } from "lucide-react";
 import { EmitirNfseDialog, NotaAcoes } from "@/components/nfse/NfseDialogs";
 import Catalogo, { CONFIG_PRODUTOS, CONFIG_SERVICOS } from "@/components/notas/Catalogo";
+import EmitirNfeDialog from "@/components/nfe/EmitirNfeDialog";
+import NfeAcoes from "@/components/nfe/NfeAcoes";
+import NfeConfigCard from "@/components/nfe/NfeConfigCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -29,9 +32,10 @@ const TIPOS = [
   {
     id: "NF-e",
     nome: "NF-e",
-    desc: "Nota Fiscal Eletrônica — para comércio e indústria (produtos).",
+    desc: "Nota Fiscal Eletrônica — venda de produtos, autorizada pela SEFAZ do seu estado.",
     portal: "https://www.nfe.fazenda.gov.br/portal/principal.aspx",
-    botao: "Emitir NF-e (Portal SEFAZ)",
+    botao: "Portal Nacional da NF-e",
+    emissaoDireta: true,
   },
 ] as const;
 
@@ -48,6 +52,7 @@ const NotasFiscais = () => {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<TipoId | null>(null);
   const [emitirOpen, setEmitirOpen] = useState(false);
+  const [emitirNfeOpen, setEmitirNfeOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>({ status: "Emitida", data_emissao: hojeISO() });
 
@@ -99,13 +104,15 @@ const NotasFiscais = () => {
                   </div>
                   <div className="flex gap-2 flex-wrap">
                     {"emissaoDireta" in t && (
-                      <Button variant="hero" onClick={() => setEmitirOpen(true)}><Send className="w-4 h-4 mr-2" />Emitir NFS-e pelo app</Button>
+                      <Button variant="hero" onClick={() => (t.id === "NF-e" ? setEmitirNfeOpen(true) : setEmitirOpen(true))}><Send className="w-4 h-4 mr-2" />Emitir {t.nome} pelo app</Button>
                     )}
                     <Button variant="outline" onClick={() => setOpen(t.id)}><Plus className="w-4 h-4 mr-2" />Registrar {t.nome}</Button>
                     <Button variant={"emissaoDireta" in t ? "outline" : "hero"} asChild><a href={t.portal} target="_blank" rel="noreferrer"><ExternalLink className="w-4 h-4 mr-2" />{t.botao}</a></Button>
                   </div>
                 </CardContent>
               </Card>
+
+              {t.id === "NF-e" && <NfeConfigCard />}
 
               {"aviso" in t && typeof (t as any).aviso === "string" && (
                 <Card className="border-warning/30 bg-warning/5">
@@ -131,7 +138,7 @@ const NotasFiscais = () => {
                             {n.mensagem_erro && <p className="text-xs text-destructive mt-1">{n.mensagem_erro}</p>}
                           </div>
                           <div className="flex items-center gap-3 flex-wrap justify-end">
-                            <NotaAcoes nota={n} onChange={load} />
+                            {n.tipo_nf === "NF-e" ? <NfeAcoes nota={n} onChange={load} /> : <NotaAcoes nota={n} onChange={load} />}
                             <span className="font-semibold">{formatCurrency(Number(n.valor))}</span>
                             <Badge variant={n.status === "Emitida" ? "default" : n.status === "Cancelada" ? "destructive" : "secondary"}>{n.status}</Badge>
                           </div>
@@ -178,6 +185,7 @@ const NotasFiscais = () => {
         </DialogContent>
       </Dialog>
       <EmitirNfseDialog open={emitirOpen} onOpenChange={setEmitirOpen} onDone={load} />
+      <EmitirNfeDialog open={emitirNfeOpen} onOpenChange={setEmitirNfeOpen} onDone={load} />
     </DashboardLayout>
   );
 };

@@ -1,6 +1,7 @@
 // Cliente HTTP das APIs do Sistema Nacional NFS-e (Sefin Nacional e ADN).
 // Todas as chamadas exigem TLS mútuo com o certificado ICP-Brasil do contribuinte.
 import type { CertificadoA1 } from "./certificado.ts";
+import { RAIZES_ICP_BRASIL } from "../icp-brasil.ts";
 
 export type Ambiente = "producao" | "homologacao";
 
@@ -54,7 +55,7 @@ async function requisitar(cert: CertificadoA1, url: string, init: RequestInit & 
   if (typeof Deno.createHttpClient !== "function") {
     throw new Error("Este ambiente não suporta conexão com certificado cliente (Deno.createHttpClient).");
   }
-  const client = Deno.createHttpClient({ cert: cert.cadeiaPem, key: cert.chavePem });
+  const client = Deno.createHttpClient({ cert: cert.cadeiaPem, key: cert.chavePem, caCerts: RAIZES_ICP_BRASIL });
   try {
     const res = await fetch(url, {
       ...init,
