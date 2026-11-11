@@ -19,11 +19,14 @@ type ServicoId = "declaracao_anual" | "alteracao_dados" | "baixa_cnpj" | "parcel
 
 const SERVICOS: { id: ServicoId; nome: string; desc: string; preco: number; prazo: string; icon: any; popular?: boolean }[] = [
   { id: "declaracao_anual", nome: "Declaração Anual do MEI (DASN-SIMEI)", desc: "Sua declaração anual obrigatória feita com segurança e no prazo.", preco: 79, prazo: "Até 2 dias úteis", icon: FileText },
-  { id: "alteracao_dados", nome: "Alteração de Dados do CNPJ", desc: "Altere endereço, atividade ou qualquer dado do seu CNPJ.", preco: 79, prazo: "Até 3 dias úteis", icon: Edit },
+  { id: "alteracao_dados", nome: "Alteração de dados do CNPJ", desc: "Altere endereço, atividade ou qualquer dado do seu CNPJ.", preco: 79, prazo: "Até 3 dias úteis", icon: Edit },
   { id: "baixa_cnpj", nome: "Fechar / Baixar CNPJ", desc: "Encerramento correto do CNPJ sem dívidas futuras.", preco: 99, prazo: "Até 5 dias úteis", icon: XCircle },
   { id: "parcelamento_debitos", nome: "Parcelamento / Regularização de Débitos", desc: "Regularize seus débitos com a Receita Federal e INSS.", preco: 99, prazo: "Até 5 dias úteis", icon: CreditCard, popular: true },
   { id: "documentacao_oficial", nome: "Documentação Oficial do MEI", desc: "Certificado MEI, CCMEI e documentos oficiais do seu CNPJ.", preco: 69, prazo: "Até 1 dia útil", icon: Award },
 ];
+
+// A DASN-SIMEI é do ano anterior (entregue até 31/05); permite atrasadas dos últimos 5 anos.
+const ANOS_DECLARACAO = Array.from({ length: 5 }, (_, i) => String(new Date().getFullYear() - 1 - i));
 
 const DOCS_OFICIAIS = [
   "Certificado da Condição de MEI (CCMEI)",
@@ -41,7 +44,7 @@ const Servicos = () => {
   const [hist, setHist] = useState<any[]>([]);
 
   useEffect(() => {
-    document.title = "Serviços | TOTAL MEI";
+    document.title = "Serviços | MEI HUB";
     if (!user) return;
     (async () => {
       const [{ data: p }, { data: h }] = await Promise.all([
@@ -68,6 +71,8 @@ const Servicos = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !open) return;
+    if (open.id === "declaracao_anual" && !form.ano_declaracao) return toast.error("Selecione o ano-calendário da declaração");
+    if (open.id === "documentacao_oficial" && !(form.documentos_solicitados || []).length) return toast.error("Selecione ao menos um documento");
     setSaving(true);
     const { nome_completo, cpf, cnpj, email, telefone, login_govbr, senha_govbr, titulo_eleitor, ultimo_recibo_irpf, data_nascimento, ...extras } = form;
 
@@ -135,7 +140,7 @@ const Servicos = () => {
             <Label>Ano-Calendário da Declaração *</Label>
             <Select value={form.ano_declaracao || ""} onValueChange={v => setForm({ ...form, ano_declaracao: v })}>
               <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-              <SelectContent>{["2024", "2023", "2022", "2021"].map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
+              <SelectContent>{ANOS_DECLARACAO.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div><Label>Receita Bruta Total do Simples Nacional (R$) *</Label><Input type="number" step="0.01" value={form.receita_simples_nacional || ""} onChange={e => setForm({ ...form, receita_simples_nacional: e.target.value })} required /></div>

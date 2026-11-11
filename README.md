@@ -1,4 +1,4 @@
-# MEI Completo
+# MEI HUB
 
 Prompt Final – Plataforma (App Mobile + Web + SaaS) para MEIs
 

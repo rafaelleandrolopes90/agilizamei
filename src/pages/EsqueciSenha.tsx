@@ -7,13 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, MailCheck } from "lucide-react";
+import Logo from "@/components/Logo";
 
 const EsqueciSenha = () => {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
-  useEffect(() => { document.title = "Recuperar senha | TOTAL MEI"; }, []);
+  useEffect(() => { document.title = "Recuperar senha | MEI HUB"; }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,12 +31,7 @@ const EsqueciSenha = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">TM</span>
-          </div>
-          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
-        </Link>
+        <Link to="/" className="flex justify-center mb-8" aria-label="Página inicial"><Logo tamanho="lg" /></Link>
 
         <Card>
           <CardHeader>

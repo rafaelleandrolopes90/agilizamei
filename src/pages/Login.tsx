@@ -8,9 +8,16 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import Logo from "@/components/Logo";
 
 const safeNext = (value: string | null) =>
   value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+
+/** Fluxo OAuth (conector de IA) precisa recarregar a página; telas do app usam navegação interna. */
+const irPara = (navigate: (to: string, o?: { replace?: boolean }) => void, destino: string) => {
+  if (destino.startsWith("/.lovable/")) window.location.replace(destino);
+  else navigate(destino, { replace: true });
+};
 
 const Login = () => {
   const navigate = useNavigate();
@@ -22,10 +29,9 @@ const Login = () => {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    document.title = "Entrar | TOTAL MEI";
+    document.title = "Entrar | MEI HUB";
     if (user) {
-      if (next) window.location.replace(next);
-      else navigate("/dashboard", { replace: true });
+      irPara(navigate, next || "/dashboard/perfil");
     }
   }, [user, navigate, next]);
 
@@ -35,25 +41,19 @@ const Login = () => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) toast.error("E-mail ou senha incorretos.");
-    else if (next) window.location.replace(next);
-    else { toast.success("Bem-vindo de volta!"); navigate("/dashboard"); }
+    else { toast.success("Bem-vindo de volta!"); irPara(navigate, next || "/dashboard/perfil"); }
   };
 
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold">TM</span>
-          </div>
-          <span className="text-2xl font-bold">TOTAL<span className="text-gradient"> MEI</span></span>
-        </Link>
+        <Link to="/" className="flex justify-center mb-8" aria-label="Página inicial"><Logo tamanho="lg" /></Link>
 
         <Card>
           <CardHeader>
             <CardTitle>Entrar</CardTitle>
-            <CardDescription>Acesse sua conta TOTAL MEI</CardDescription>
+            <CardDescription>Acesse sua conta MEI HUB</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignIn} className="space-y-4">

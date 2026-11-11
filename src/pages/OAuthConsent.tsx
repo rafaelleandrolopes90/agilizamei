@@ -21,7 +21,7 @@ const OAuthConsent = () => {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    document.title = "Autorizar acesso | TOTAL MEI";
+    document.title = "Autorizar acesso | MEI HUB";
     let active = true;
     (async () => {
       if (!authorizationId) return setError("Parâmetro authorization_id ausente.");
@@ -74,7 +74,7 @@ const OAuthConsent = () => {
               </div>
               <CardTitle>Conectar {details.client?.name ?? "aplicativo"} à sua conta</CardTitle>
               <CardDescription>
-                Isso permite que {details.client?.name ?? "o aplicativo"} acesse e utilize seus dados do TOTAL MEI em seu nome.
+                Isso permite que {details.client?.name ?? "o aplicativo"} acesse e utilize seus dados do MEI HUB em seu nome.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex gap-3">

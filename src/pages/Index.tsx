@@ -8,7 +8,7 @@ import Footer from "@/components/landing/Footer";
 
 const Index = () => {
   useEffect(() => {
-    document.title = "TOTAL MEI - Plataforma Completa para Microempreendedores";
+    document.title = "MEI HUB - Plataforma Completa para Microempreendedores";
   }, []);
 
   return (

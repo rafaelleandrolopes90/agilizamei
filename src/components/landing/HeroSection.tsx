@@ -3,8 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, CheckCircle2, Sparkles, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { useAuth } from "@/hooks/useAuth";
 
 const HeroSection = () => {
+  const { user } = useAuth();
   const highlights = [
     "Controle financeiro simplificado",
     "Alertas de DAS automáticos",
@@ -65,22 +67,27 @@ const HeroSection = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row justify-center gap-4 animate-slide-up" style={{ animationDelay: "0.4s" }}>
-            <Button size="xl" variant="hero" asChild>
-              <Link to="/cadastro">
-                Criar Conta Grátis
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </Link>
-            </Button>
-            <Button size="xl" variant="hero-outline" asChild>
-              <Link to="/login">
-                Entrar
-              </Link>
-            </Button>
+            {user ? (
+              <Button size="xl" variant="hero" asChild>
+                <Link to="/dashboard/perfil">Acessar meu painel<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              </Button>
+            ) : (
+              <>
+                <Button size="xl" variant="hero" asChild>
+                  <Link to="/cadastro">Criar Conta Grátis<ArrowRight className="w-5 h-5 ml-2" /></Link>
+                </Button>
+                <Button size="xl" variant="hero-outline" asChild>
+                  <Link to="/login">Entrar</Link>
+                </Button>
+              </>
+            )}
           </div>
 
-          <p className="mt-8 text-sm text-primary-foreground/50 animate-fade-in" style={{ animationDelay: "0.6s" }}>
-            Sem cartão de crédito • Comece em menos de 2 minutos
-          </p>
+          {!user && (
+            <p className="mt-8 text-sm text-primary-foreground/50 animate-fade-in" style={{ animationDelay: "0.6s" }}>
+              Sem cartão de crédito • Comece em menos de 2 minutos
+            </p>
+          )}
         </div>
 
         {/* Mockup de dashboard fictício */}

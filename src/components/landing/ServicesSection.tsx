@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +14,9 @@ import {
 } from "lucide-react";
 
 const ServicesSection = () => {
+  const { user } = useAuth();
+  // Logado: vai direto para a contratação; sem conta: cria a conta primeiro.
+  const destino = user ? "/dashboard/servicos" : "/cadastro";
   const services = [
     {
       icon: FileCheck,
@@ -22,7 +27,7 @@ const ServicesSection = () => {
     },
     {
       icon: FileEdit,
-      title: "Alteração de Dados do CNPJ",
+      title: "Alteração de dados do CNPJ",
       description: "Altere endereço, atividade ou qualquer dado do seu CNPJ.",
       price: "R$ 79,00",
       duration: "Até 3 dias úteis",
@@ -95,9 +100,11 @@ const ServicesSection = () => {
                       {service.duration}
                     </div>
                   </div>
-                  <Button size="sm" variant="outline" className="group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
-                    Contratar
-                    <ArrowRight className="w-4 h-4 ml-1" />
+                  <Button size="sm" variant="outline" asChild className="group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
+                    <Link to={destino}>
+                      Contratar
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </Link>
                   </Button>
                 </div>
               </CardContent>
@@ -110,8 +117,8 @@ const ServicesSection = () => {
           <p className="text-muted-foreground mb-4">
             Precisa de um serviço personalizado?
           </p>
-          <Button variant="secondary" size="lg">
-            Falar com Especialista
+          <Button variant="secondary" size="lg" asChild>
+            <Link to={destino}>Falar com Especialista</Link>
           </Button>
         </div>
       </div>

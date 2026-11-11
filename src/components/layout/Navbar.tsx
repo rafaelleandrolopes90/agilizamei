@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LayoutDashboard, FileText, Users, Settings, LogIn } from "lucide-react";
+import { Menu, X, LayoutDashboard, LogIn } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import Logo from "@/components/Logo";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const { user } = useAuth();
 
   const navLinks = [
     { href: "/", label: "Início" },
@@ -22,14 +25,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow">
-              <span className="text-primary-foreground font-bold text-sm">TM</span>
-            </div>
-            <span className="text-xl font-bold text-foreground">
-              TOTAL<span className="text-gradient"> MEI</span>
-            </span>
-          </Link>
+          <Link to="/" aria-label="Página inicial"><Logo /></Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
@@ -46,23 +42,27 @@ const Navbar = () => {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" asChild>
-              <Link to="/login">
-                <LogIn className="w-4 h-4 mr-2" />
-                Entrar
-              </Link>
-            </Button>
-            <Button variant="hero" asChild>
-              <Link to="/cadastro">
-                Criar Conta
-              </Link>
-            </Button>
+            {user ? (
+              <Button variant="hero" asChild>
+                <Link to="/dashboard/perfil"><LayoutDashboard className="w-4 h-4 mr-2" />Acessar meu painel</Link>
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/login"><LogIn className="w-4 h-4 mr-2" />Entrar</Link>
+                </Button>
+                <Button variant="hero" asChild>
+                  <Link to="/cadastro">Criar Conta</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
           <button
             className="md:hidden p-2 text-foreground"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
           >
             {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -88,17 +88,20 @@ const Navbar = () => {
             </a>
           ))}
           <div className="flex flex-col gap-3 pt-4 border-t border-border">
-            <Button variant="outline" asChild className="w-full">
-              <Link to="/login" onClick={() => setIsOpen(false)}>
-                <LogIn className="w-4 h-4 mr-2" />
-                Entrar
-              </Link>
-            </Button>
-            <Button variant="hero" asChild className="w-full">
-              <Link to="/cadastro" onClick={() => setIsOpen(false)}>
-                Criar Conta
-              </Link>
-            </Button>
+            {user ? (
+              <Button variant="hero" asChild className="w-full">
+                <Link to="/dashboard/perfil" onClick={() => setIsOpen(false)}><LayoutDashboard className="w-4 h-4 mr-2" />Acessar meu painel</Link>
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" asChild className="w-full">
+                  <Link to="/login" onClick={() => setIsOpen(false)}><LogIn className="w-4 h-4 mr-2" />Entrar</Link>
+                </Button>
+                <Button variant="hero" asChild className="w-full">
+                  <Link to="/cadastro" onClick={() => setIsOpen(false)}>Criar Conta</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>

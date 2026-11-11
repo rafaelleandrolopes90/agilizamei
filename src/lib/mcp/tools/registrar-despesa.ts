@@ -7,9 +7,10 @@ export default defineTool({
   title: "Registrar despesa",
   description: "Registra uma nova despesa (saída) no financeiro do MEI autenticado.",
   inputSchema: {
-    data: z.string().describe("Data da despesa no formato YYYY-MM-DD."),
+    data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Data da despesa no formato YYYY-MM-DD."),
     descricao: z.string().trim().min(1).describe("Descrição da despesa."),
-    categoria: z.string().trim().min(1).describe("Categoria da despesa, ex: Materiais, Transporte."),
+    categoria: z.enum(["Aluguel", "Material de Escritório", "Mercadorias para Revenda", "Transporte", "Alimentação", "Equipamentos", "Software/Assinatura", "Marketing", "Impostos/Taxas", "Salários", "Energia/Água/Internet", "Outros"])
+      .describe("Categoria (as mesmas da tela Financeiro)."),
     valor: z.number().positive().describe("Valor em reais."),
     fornecedor: z.string().optional().describe("Nome do fornecedor."),
     forma_pagamento: z.string().optional().describe("Forma de pagamento."),

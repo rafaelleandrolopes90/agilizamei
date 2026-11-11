@@ -75,7 +75,7 @@ const Financeiro = () => {
   const [form, setForm] = useState<Omit<Partial<Lancamento>, "valor"> & { valor?: number | string }>({});
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { document.title = "Financeiro | TOTAL MEI"; load(); }, [user]);
+  useEffect(() => { document.title = "Financeiro | MEI HUB"; load(); }, [user]);
 
   const load = async () => {
     setLoading(true);
@@ -169,7 +169,7 @@ const Financeiro = () => {
   // ---------- PDFs ----------
   const cabecalho = (doc: jsPDF, titulo: string) => {
     doc.setFillColor(37, 99, 235); doc.rect(0, 0, 210, 25, "F");
-    doc.setTextColor(255); doc.setFontSize(18); doc.text("TOTAL MEI", 14, 16);
+    doc.setTextColor(255); doc.setFontSize(18); doc.text("MEI HUB", 14, 16);
     doc.setFontSize(10); doc.text(titulo, 14, 22);
     doc.setTextColor(0); doc.setFontSize(10);
     doc.text(`${empresa.nome_empresarial || ""}  •  CNPJ ${empresa.cnpj ? maskCNPJ(empresa.cnpj) : "-"}`, 14, 33);
@@ -177,7 +177,7 @@ const Financeiro = () => {
   };
   const rodape = (doc: jsPDF) => {
     const n = doc.getNumberOfPages();
-    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Gerado pelo TOTAL MEI - Página ${i}/${n}`, 14, 290); }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Gerado pelo MEI HUB - Página ${i}/${n}`, 14, 290); }
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ultimoY = (doc: jsPDF) => (doc as any).lastAutoTable.finalY as number;

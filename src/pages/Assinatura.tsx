@@ -40,7 +40,7 @@ const Assinatura = () => {
   const [acting, setActing] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Assinatura | TOTAL MEI";
+    document.title = "Assinatura | MEI HUB";
     if (!user) return;
     supabase.from("subscriptions").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       setSub(data);

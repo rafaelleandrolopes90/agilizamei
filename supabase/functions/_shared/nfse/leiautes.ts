@@ -4,7 +4,7 @@
 import { decimal2, el, limparTexto, NS_NFSE, soDigitos } from "./xml.ts";
 
 export const VERSAO_LEIAUTE = Deno.env.get("NFSE_VERSAO_LEIAUTE") || "1.01";
-export const VERSAO_APLICATIVO = "AgilizaMEI-1.0";
+export const VERSAO_APLICATIVO = "MEIHUB-1.0";
 
 export interface DadosDps {
   tpAmb: 1 | 2;
