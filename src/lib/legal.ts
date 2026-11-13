@@ -15,15 +15,15 @@ export const DIAS_ARREPENDIMENTO = 7;
 
 /**
  * Controlador dos dados (LGPD art. 9º, III e IV) e encarregado (art. 41 §1º).
- * PREENCHA com os dados reais da empresa responsável pelo MEI HUB antes de publicar.
+ * Dados informados pelo responsável pelo MEI HUB.
  */
 export const CONTROLADOR = {
-  razaoSocial: "",
-  cnpj: "",
-  endereco: "",
-  emailContato: "",
-  encarregadoNome: "",
-  encarregadoEmail: "",
+  razaoSocial: "Rafael Leandro Lopes",
+  cnpj: "44.554.611/0001-57",
+  endereco: "QS 104, Samambaia, Brasília – DF",
+  emailContato: "rafaelleandrolopes90@gmail.com",
+  encarregadoNome: "Rafael Leandro",
+  encarregadoEmail: "rafaelleandrolopes90@gmail.com",
 };
 
 export const controladorPreenchido = () =>
