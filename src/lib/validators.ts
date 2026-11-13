@@ -105,3 +105,10 @@ export async function buscarCNPJ(cnpj: string): Promise<CNPJData | null> {
     return await r.json();
   } catch { return null; }
 }
+
+/** Política de senha do app: 8+ caracteres com letras e números (medida de segurança – LGPD art. 46). */
+export function problemaSenha(senha: string): string | null {
+  if (senha.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
+  if (!/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha)) return "A senha precisa ter letras e números.";
+  return null;
+}

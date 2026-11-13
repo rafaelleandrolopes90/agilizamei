@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Loader2, Search } from "lucide-react";
-import { maskCNPJ, validarCNPJ, buscarCNPJ, onlyDigits } from "@/lib/validators";
+import { maskCNPJ, validarCNPJ, buscarCNPJ, onlyDigits, problemaSenha } from "@/lib/validators";
+import { Checkbox } from "@/components/ui/checkbox";
+import { VERSAO_DOCUMENTOS } from "@/lib/legal";
 import Logo from "@/components/Logo";
 
 const Cadastro = () => {
@@ -21,6 +23,7 @@ const Cadastro = () => {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [aceite, setAceite] = useState(false);
 
   useEffect(() => {
     document.title = "Criar Conta | MEI HUB";
@@ -41,6 +44,9 @@ const Cadastro = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cnpjData) return toast.error("Consulte o CNPJ antes de continuar");
+    const erroSenha = problemaSenha(password);
+    if (erroSenha) return toast.error(erroSenha);
+    if (!aceite) return toast.error("Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.");
     setLoading(true);
     const { data: criado, error } = await supabase.auth.signUp({
       email, password,
@@ -53,6 +59,8 @@ const Cadastro = () => {
           atividade_principal: cnpjData.cnae_fiscal_descricao || "",
           data_abertura: cnpjData.data_inicio_atividade || "",
           telefone: cnpjData.ddd_telefone_1 || "",
+          // Registro do aceite (LGPD art. 8º §2º): gravado pelo gatilho handle_new_user.
+          aceite_versao: VERSAO_DOCUMENTOS,
         },
       },
     });
@@ -111,9 +119,17 @@ const Cadastro = () => {
               </div>
               <div>
                 <Label htmlFor="password">Senha *</Label>
-                <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
+                <Input id="password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} />
+                <p className="text-xs text-muted-foreground mt-1">Mínimo de 8 caracteres, com letras e números.</p>
               </div>
-              <Button type="submit" variant="hero" className="w-full" disabled={loading || !cnpjData}>
+              <div className="flex items-start gap-2">
+                <Checkbox id="aceite" checked={aceite} onCheckedChange={(v) => setAceite(v === true)} className="mt-0.5" />
+                <Label htmlFor="aceite" className="text-sm font-normal leading-snug cursor-pointer">
+                  Li e aceito os <Link to="/termos" target="_blank" className="text-primary underline">Termos de Uso</Link> e a 
+                  <Link to="/privacidade" target="_blank" className="text-primary underline">Política de Privacidade</Link>, que explica como meus dados são tratados (LGPD).
+                </Label>
+              </div>
+              <Button type="submit" variant="hero" className="w-full" disabled={loading || !cnpjData || !aceite}>
                 {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Criar conta
               </Button>

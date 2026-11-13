@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import Logo from "@/components/Logo";
+import { problemaSenha } from "@/lib/validators";
 
 const RedefinirSenha = () => {
   const navigate = useNavigate();
@@ -32,7 +33,8 @@ const RedefinirSenha = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (senha !== confirm) return toast.error("As senhas não conferem");
-    if (senha.length < 6) return toast.error("Mínimo 6 caracteres");
+    const erroSenha = problemaSenha(senha);
+    if (erroSenha) return toast.error(erroSenha);
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
     setLoading(false);
@@ -61,11 +63,11 @@ const RedefinirSenha = () => {
               <form onSubmit={submit} className="space-y-4">
                 <div>
                   <Label htmlFor="senha">Nova senha</Label>
-                  <Input id="senha" type="password" value={senha} onChange={e => setSenha(e.target.value)} required minLength={6} />
+                  <Input id="senha" type="password" value={senha} onChange={e => setSenha(e.target.value)} required minLength={8} />
                 </div>
                 <div>
                   <Label htmlFor="confirm">Confirmar nova senha</Label>
-                  <Input id="confirm" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={6} />
+                  <Input id="confirm" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required minLength={8} />
                 </div>
                 <Button type="submit" variant="hero" className="w-full" disabled={loading}>
                   {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}

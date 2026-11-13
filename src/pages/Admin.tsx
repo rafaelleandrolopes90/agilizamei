@@ -15,6 +15,7 @@ import { useRole } from "@/hooks/useRole";
 import { Navigate } from "react-router-dom";
 import { formatCurrency } from "@/lib/validators";
 import { toast } from "sonner";
+import AdminLgpd from "@/components/legal/AdminLgpd";
 
 const STATUSES = ["Pendente", "Em análise", "Em execução", "Concluído", "Cancelado"] as const;
 
@@ -164,6 +165,7 @@ const Admin = () => {
           <TabsTrigger value="solicitacoes">Solicitações</TabsTrigger>
           <TabsTrigger value="usuarios">Usuários</TabsTrigger>
           <TabsTrigger value="assinaturas">Assinaturas</TabsTrigger>
+          <TabsTrigger value="lgpd">LGPD e reembolsos</TabsTrigger>
         </TabsList>
 
         <TabsContent value="solicitacoes" className="mt-4">
@@ -261,6 +263,9 @@ const Admin = () => {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+        <TabsContent value="lgpd" className="mt-4">
+          <AdminLgpd emailDe={(uid) => profiles.find((p) => p.id === uid)?.email || `usuário ${uid.slice(0, 8)}`} />
         </TabsContent>
       </Tabs>
 

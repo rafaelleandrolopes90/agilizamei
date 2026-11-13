@@ -7,6 +7,8 @@ import { Check, Crown, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import GerenciarAssinatura from "@/components/legal/GerenciarAssinatura";
+import { Link } from "react-router-dom";
 
 const PLANOS = [
   {
@@ -38,17 +40,25 @@ const Assinatura = () => {
   const [sub, setSub] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState<string | null>(null);
+  const [pedirCancelamento, setPedirCancelamento] = useState(0);
 
   useEffect(() => {
     document.title = "Assinatura | MEI HUB";
+    if (!user) return;
+    carregar();
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const carregar = () => {
     if (!user) return;
     supabase.from("subscriptions").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       setSub(data);
       setLoading(false);
     });
-  }, [user]);
+  };
 
   const assinar = async (plano: string) => {
+    // Voltar ao Gratuito a partir de um plano pago = cancelar (ou desistir, se dentro dos 7 dias).
+    if (plano === "Free") { setPedirCancelamento((n) => n + 1); return; }
     setActing(plano);
     // TODO: integrar com Stripe Checkout via edge function 'create-checkout'
     toast.info("Integração de pagamento Stripe será habilitada em breve. Em contato com o suporte para upgrade manual.");
@@ -77,11 +87,13 @@ const Assinatura = () => {
           </div>
           {sub?.current_period_end && (
             <p className="text-sm text-muted-foreground">
-              Renova em {new Date(sub.current_period_end).toLocaleDateString("pt-BR")}
+              {sub.status === "cancel_at_period_end" ? "Ativo até" : "Renova em"} {new Date(sub.current_period_end).toLocaleDateString("pt-BR")}
             </p>
           )}
         </CardContent>
       </Card>
+
+      <GerenciarAssinatura sub={sub} onChange={carregar} abrirCancelamento={pedirCancelamento} />
 
       <div className="grid md:grid-cols-3 gap-6">
         {PLANOS.map(p => {
@@ -124,7 +136,7 @@ const Assinatura = () => {
       </div>
 
       <p className="text-center text-xs text-muted-foreground mt-8">
-        Pagamento seguro via Stripe • Cancele a qualquer momento • Suporte em português
+        Desista em até 7 dias com reembolso integral • Cancele quando quiser, sem multa • <Link to="/termos" className="underline">Termos de Uso</Link>
       </p>
     </DashboardLayout>
   );
