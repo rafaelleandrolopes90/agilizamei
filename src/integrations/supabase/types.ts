@@ -38,111 +38,6 @@ export type Database = {
         }
         Relationships: []
       }
-      consentimentos: {
-        Row: {
-          aceito_em: string
-          documento: string
-          id: string
-          origem: string | null
-          user_id: string
-          versao: string
-        }
-        Insert: {
-          aceito_em?: string
-          documento: string
-          id?: string
-          origem?: string | null
-          user_id: string
-          versao: string
-        }
-        Update: {
-          aceito_em?: string
-          documento?: string
-          id?: string
-          origem?: string | null
-          user_id?: string
-          versao?: string
-        }
-        Relationships: []
-      }
-      solicitacoes_assinatura: {
-        Row: {
-          contratado_em: string | null
-          created_at: string
-          id: string
-          observacao_admin: string | null
-          plano: string
-          reembolso_devido: boolean
-          status: string
-          tipo: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          contratado_em?: string | null
-          created_at?: string
-          id?: string
-          observacao_admin?: string | null
-          plano: string
-          reembolso_devido?: boolean
-          status?: string
-          tipo: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          contratado_em?: string | null
-          created_at?: string
-          id?: string
-          observacao_admin?: string | null
-          plano?: string
-          reembolso_devido?: boolean
-          status?: string
-          tipo?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      solicitacoes_lgpd: {
-        Row: {
-          created_at: string
-          id: string
-          mensagem: string | null
-          prazo_resposta: string
-          respondida_em: string | null
-          resposta: string | null
-          status: string
-          tipo: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          mensagem?: string | null
-          prazo_resposta?: string
-          respondida_em?: string | null
-          resposta?: string | null
-          status?: string
-          tipo: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          mensagem?: string | null
-          prazo_resposta?: string
-          respondida_em?: string | null
-          resposta?: string | null
-          status?: string
-          tipo?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       clientes: {
         Row: {
           bairro: string | null
@@ -209,6 +104,33 @@ export type Database = {
           tipo_pessoa?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      consentimentos: {
+        Row: {
+          aceito_em: string
+          documento: string
+          id: string
+          origem: string | null
+          user_id: string
+          versao: string
+        }
+        Insert: {
+          aceito_em?: string
+          documento: string
+          id?: string
+          origem?: string | null
+          user_id: string
+          versao: string
+        }
+        Update: {
+          aceito_em?: string
+          documento?: string
+          id?: string
+          origem?: string | null
+          user_id?: string
+          versao?: string
         }
         Relationships: []
       }
@@ -704,6 +626,84 @@ export type Database = {
         }
         Relationships: []
       }
+      solicitacoes_assinatura: {
+        Row: {
+          contratado_em: string | null
+          created_at: string
+          id: string
+          observacao_admin: string | null
+          plano: string
+          reembolso_devido: boolean
+          status: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          contratado_em?: string | null
+          created_at?: string
+          id?: string
+          observacao_admin?: string | null
+          plano: string
+          reembolso_devido?: boolean
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          contratado_em?: string | null
+          created_at?: string
+          id?: string
+          observacao_admin?: string | null
+          plano?: string
+          reembolso_devido?: boolean
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      solicitacoes_lgpd: {
+        Row: {
+          created_at: string
+          id: string
+          mensagem: string | null
+          prazo_resposta: string
+          respondida_em: string | null
+          resposta: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          prazo_resposta?: string
+          respondida_em?: string | null
+          resposta?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          prazo_resposta?: string
+          respondida_em?: string | null
+          resposta?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       solicitacoes_servicos: {
         Row: {
           cnpj: string | null
@@ -766,43 +766,43 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          cancelado_em: string | null
           created_at: string
           current_period_end: string | null
           id: string
+          iniciado_em: string | null
           plano: string
           status: string
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           updated_at: string
           user_id: string
-          cancelado_em: string | null
-          iniciado_em: string | null
         }
         Insert: {
+          cancelado_em?: string | null
           created_at?: string
           current_period_end?: string | null
           id?: string
+          iniciado_em?: string | null
           plano?: string
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           updated_at?: string
           user_id: string
-          cancelado_em?: string | null
-          iniciado_em?: string | null
         }
         Update: {
+          cancelado_em?: string | null
           created_at?: string
           current_period_end?: string | null
           id?: string
+          iniciado_em?: string | null
           plano?: string
           status?: string
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           updated_at?: string
           user_id?: string
-          cancelado_em?: string | null
-          iniciado_em?: string | null
         }
         Relationships: []
       }
