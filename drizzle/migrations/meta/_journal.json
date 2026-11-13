@@ -36,6 +36,13 @@
       "when": 1794176909396,
       "tag": "0004_seguranca_assinaturas",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794263309396,
+      "tag": "0005_lgpd_assinatura",
+      "breakpoints": true
     }
   ]
 }

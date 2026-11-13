@@ -72,6 +72,9 @@ const Login = () => {
                 {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 Entrar
               </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                <Link to="/privacidade" className="hover:underline">Privacidade</Link> · <Link to="/termos" className="hover:underline">Termos de Uso</Link>
+              </p>
               <p className="text-center text-sm text-muted-foreground">
                 Não tem conta? <Link to={next ? `/cadastro?next=${encodeURIComponent(next)}` : "/cadastro"} className="text-primary font-semibold hover:underline">Criar conta</Link>
               </p>

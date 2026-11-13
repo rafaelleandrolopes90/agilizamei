@@ -14,6 +14,135 @@ export type Database = {
   }
   public: {
     Tables: {
+      auditoria_acessos: {
+        Row: {
+          acao: string
+          alvo: string | null
+          ator: string | null
+          created_at: string
+          id: number
+        }
+        Insert: {
+          acao: string
+          alvo?: string | null
+          ator?: string | null
+          created_at?: string
+          id?: number
+        }
+        Update: {
+          acao?: string
+          alvo?: string | null
+          ator?: string | null
+          created_at?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      consentimentos: {
+        Row: {
+          aceito_em: string
+          documento: string
+          id: string
+          origem: string | null
+          user_id: string
+          versao: string
+        }
+        Insert: {
+          aceito_em?: string
+          documento: string
+          id?: string
+          origem?: string | null
+          user_id: string
+          versao: string
+        }
+        Update: {
+          aceito_em?: string
+          documento?: string
+          id?: string
+          origem?: string | null
+          user_id?: string
+          versao?: string
+        }
+        Relationships: []
+      }
+      solicitacoes_assinatura: {
+        Row: {
+          contratado_em: string | null
+          created_at: string
+          id: string
+          observacao_admin: string | null
+          plano: string
+          reembolso_devido: boolean
+          status: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          contratado_em?: string | null
+          created_at?: string
+          id?: string
+          observacao_admin?: string | null
+          plano: string
+          reembolso_devido?: boolean
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          contratado_em?: string | null
+          created_at?: string
+          id?: string
+          observacao_admin?: string | null
+          plano?: string
+          reembolso_devido?: boolean
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      solicitacoes_lgpd: {
+        Row: {
+          created_at: string
+          id: string
+          mensagem: string | null
+          prazo_resposta: string
+          respondida_em: string | null
+          resposta: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          prazo_resposta?: string
+          respondida_em?: string | null
+          resposta?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mensagem?: string | null
+          prazo_resposta?: string
+          respondida_em?: string | null
+          resposta?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           bairro: string | null
@@ -646,6 +775,8 @@ export type Database = {
           stripe_subscription_id: string | null
           updated_at: string
           user_id: string
+          cancelado_em: string | null
+          iniciado_em: string | null
         }
         Insert: {
           created_at?: string
@@ -657,6 +788,8 @@ export type Database = {
           stripe_subscription_id?: string | null
           updated_at?: string
           user_id: string
+          cancelado_em?: string | null
+          iniciado_em?: string | null
         }
         Update: {
           created_at?: string
@@ -668,6 +801,8 @@ export type Database = {
           stripe_subscription_id?: string | null
           updated_at?: string
           user_id?: string
+          cancelado_em?: string | null
+          iniciado_em?: string | null
         }
         Relationships: []
       }

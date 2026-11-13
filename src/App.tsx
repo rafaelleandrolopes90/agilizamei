@@ -22,6 +22,8 @@ import Assinatura from "./pages/Assinatura";
 import Admin from "./pages/Admin";
 import OAuthConsent from "./pages/OAuthConsent";
 import NotFound from "./pages/NotFound";
+import Privacidade from "./pages/Privacidade";
+import Termos from "./pages/Termos";
 
 
 const queryClient = new QueryClient();
@@ -41,6 +43,8 @@ const App = () => (
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            <Route path="/privacidade" element={<Privacidade />} />
+            <Route path="/termos" element={<Termos />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             {/* Compatibilidade com URLs antigas */}
             <Route path="/auth" element={<Navigate to="/login" replace />} />
