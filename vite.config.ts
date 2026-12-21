@@ -6,6 +6,9 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // Base do site: "/" no Vercel/domínio próprio; "/agilizamei/" no GitHub Pages.
+  // Controlado por VITE_BASE no momento do build.
+  base: process.env.VITE_BASE || "/",
   server: {
     host: "::",
     port: 8080,
