@@ -1,1 +1,4 @@
-project_id = "biqlgdierplsszbiimsx"
+project_id = "bqmgrqbhnmkocnrjjqfr"
+
+[functions.mcp]
+verify_jwt = false

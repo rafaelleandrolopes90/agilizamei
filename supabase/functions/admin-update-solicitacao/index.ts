@@ -51,7 +51,10 @@ Deno.serve(async (req) => {
       .eq("id", solicitacao_id)
       .select("*")
       .single();
-    if (error) return json({ error: error.message }, 400);
+    if (error) {
+      console.error("Falha ao atualizar solicitação:", error);
+      return json({ error: "Não foi possível atualizar a solicitação." }, 400);
+    }
 
     // Disparar e-mail de conclusão (best-effort)
     let emailSent = false;
@@ -78,7 +81,7 @@ Deno.serve(async (req) => {
     return json({ ok: true, solicitacao: updated, emailSent });
   } catch (e) {
     console.error(e);
-    return json({ error: String(e) }, 500);
+    return json({ error: "Erro interno ao processar a solicitação." }, 500);
   }
 });
 

@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/tools/get-perfil-mei.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.3";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.105.1";
@@ -75,7 +75,7 @@ var get_perfil_mei_default = defineTool({
 });
 
 // src/lib/mcp/tools/listar-receitas.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z } from "npm:zod@^3.25.76";
 var listar_receitas_default = defineTool2({
   name: "listar_receitas",
@@ -100,7 +100,7 @@ var listar_receitas_default = defineTool2({
 });
 
 // src/lib/mcp/tools/registrar-receita.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z2 } from "npm:zod@^3.25.76";
 var registrar_receita_default = defineTool3({
   name: "registrar_receita",
@@ -127,7 +127,7 @@ var registrar_receita_default = defineTool3({
 });
 
 // src/lib/mcp/tools/listar-despesas.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z3 } from "npm:zod@^3.25.76";
 var listar_despesas_default = defineTool4({
   name: "listar_despesas",
@@ -152,7 +152,7 @@ var listar_despesas_default = defineTool4({
 });
 
 // src/lib/mcp/tools/registrar-despesa.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z4 } from "npm:zod@^3.25.76";
 var registrar_despesa_default = defineTool5({
   name: "registrar_despesa",
@@ -178,7 +178,7 @@ var registrar_despesa_default = defineTool5({
 });
 
 // src/lib/mcp/tools/resumo-financeiro.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z5 } from "npm:zod@^3.25.76";
 var LIMITE_ANUAL_MEI = 81e3;
 var resumo_financeiro_default = defineTool6({
@@ -223,7 +223,7 @@ var resumo_financeiro_default = defineTool6({
 });
 
 // src/lib/mcp/tools/listar-clientes.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z6 } from "npm:zod@^3.25.76";
 var listar_clientes_default = defineTool7({
   name: "listar_clientes",
@@ -246,7 +246,7 @@ var listar_clientes_default = defineTool7({
 });
 
 // src/lib/mcp/tools/listar-notas-fiscais.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z7 } from "npm:zod@^3.25.76";
 var listar_notas_fiscais_default = defineTool8({
   name: "listar_notas_fiscais",
@@ -273,7 +273,7 @@ var listar_notas_fiscais_default = defineTool8({
 });
 
 // src/lib/mcp/tools/listar-guias-das.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z8 } from "npm:zod@^3.25.76";
 var listar_guias_das_default = defineTool9({
   name: "listar_guias_das",
@@ -296,7 +296,7 @@ var listar_guias_das_default = defineTool9({
 });
 
 // src/lib/mcp/tools/listar-solicitacoes-servicos.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.26.2";
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@0.26.3";
 import { z as z9 } from "npm:zod@^3.25.76";
 var listar_solicitacoes_servicos_default = defineTool10({
   name: "listar_solicitacoes_servicos",
@@ -319,7 +319,7 @@ var listar_solicitacoes_servicos_default = defineTool10({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "biqlgdierplsszbiimsx";
+var projectRef = "bqmgrqbhnmkocnrjjqfr";
 var mcp_default = defineMcp({
   name: "mei-hub",
   title: "MEI HUB",
@@ -344,5 +344,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.2/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.3/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
