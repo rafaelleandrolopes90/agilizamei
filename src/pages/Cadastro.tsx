@@ -51,7 +51,7 @@ const Cadastro = () => {
     const { data: criado, error } = await supabase.auth.signUp({
       email, password,
       options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
+        emailRedirectTo: `${window.location.origin}${import.meta.env.BASE_URL}dashboard/perfil`,
         data: {
           nome_empresarial: nome,
           cnpj: maskCNPJ(cnpj),
