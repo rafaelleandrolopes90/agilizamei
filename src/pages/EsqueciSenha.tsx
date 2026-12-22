@@ -20,7 +20,7 @@ const EsqueciSenha = () => {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/redefinir-senha`,
+      redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}redefinir-senha`,
     });
     setLoading(false);
     if (error) return toast.error(error.message);
